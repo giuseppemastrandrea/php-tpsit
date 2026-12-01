@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Calcolatrice</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 30rem;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    fieldset {
+      margin: 1rem 0;
+    }
+
+    label {
+      display: block;
+      margin: 0.3rem 0;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Calcolatrice</h1>
+
+  <form action="calcola.php" method="get">
+    <label>a: <input type="text" name="a"></label>
+    <label>b: <input type="text" name="b"></label>
+
+    <!-- radio: si sceglie UNA sola operazione (stesso name) -->
+    <fieldset>
+      <legend>Operazione</legend>
+      <label><input type="radio" name="operazione" value="somma"> somma</label>
+      <label><input type="radio" name="operazione" value="differenza"> differenza</label>
+      <label><input type="radio" name="operazione" value="prodotto"> prodotto</label>
+      <label><input type="radio" name="operazione" value="quoziente"> quoziente</label>
+    </fieldset>
+
+    <!-- checkbox: zero, una o più opzioni; con [] arrivano in un array -->
+    <fieldset>
+      <legend>Opzioni</legend>
+      <label><input type="checkbox" name="opzioni[]" value="assoluto"> valore assoluto</label>
+      <label><input type="checkbox" name="opzioni[]" value="quadrato"> quadrato</label>
+      <label><input type="checkbox" name="opzioni[]" value="arrotonda"> arrotonda a 2 decimali</label>
+    </fieldset>
+
+    <button type="submit">Calcola</button>
+  </form>
+</body>
+
+</html>

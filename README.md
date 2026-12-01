@@ -21,6 +21,12 @@ Per provare il PHP, invece, serve un server: in laboratorio usiamo **XAMPP** o *
 | 03 | [Leggere la documentazione: date() e il timestamp](moduli/03-documentazione/index.html) | il manuale su php.net, anatomia di una pagina, firma di una funzione, parametri facoltativi e tipi, timestamp Unix, `time`, `date`, `mktime`, `number_format` |
 | 04 | [Gestione dei file in PHP](moduli/04-file/index.html) | `fopen` in modalità `"a"` e `"r"`, `$file` booleano e stream, preparazione del record con `.=`, separatori `;` e `\n`, `fwrite`, lettura con `while (!feof)` e `fgets`, `fclose` |
 
+## Strumenti
+
+| Strumento | Cosa fa |
+|-----------|---------|
+| [Parlare HTTP a mano](strumenti/http-a-mano/index.html) | due terminali simulati (`nc` / `curl.exe` e `php -S localhost:8080`): richieste GET e POST scritte a mano, spiegazione di ogni scambio, sfide che si spuntano da sole e carte «Cosa succede se…» |
+
 ## Aprire le pagine in locale
 
 1. Scarica il repository (pulsante **Code → Download ZIP** su GitHub) ed estrai la cartella.
@@ -45,6 +51,7 @@ corso.js                   elenco di moduli e strumenti
 assets/css/                stile comune (base.css) e layout delle dispense (dispensa.css)
 assets/js/                 tema chiaro/scuro, home, indice, evidenziatore ed esempi PHP (codice.js)
 controlli/                 verifica-esempi.php: controlla l'output degli esempi
+strumenti/http-a-mano/     simulatore di nc + php -S (server.js riproduce il server di PHP)
 moduli/_modello/           dispensa vuota da copiare per un nuovo modulo
 moduli/01-primi-passi/     dispensa del modulo 01, con le sue immagini
 CLAUDE.md                  convenzioni del progetto (utili anche per lavorare con Claude Code)

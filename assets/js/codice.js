@@ -5,7 +5,7 @@
    Nell'HTML della dispensa:
 
    1) Codice da leggere (evidenziato):
-        <script type="text/plain" data-codice="php|html|css|js|cpp|testo"> ... </script>
+        <script type="text/plain" data-codice="php|html|css|js|cpp|yaml|testo"> ... </script>
       oppure
         <pre class="codice"><code class="lang-php"> ... </code></pre>
 
@@ -212,6 +212,30 @@
     return out;
   }
 
+  // YAML (il file compose.yaml di Docker): una riga alla volta.
+  // Commenti (#), chiavi (nome:), stringhe tra virgolette e numeri.
+  function valoreYaml(v) {
+    const c = v.match(/^(.*?)(\s+#.*)?$/);           // separa un eventuale commento in fondo
+    const valore = c[1];
+    const commento = c[2] ? span("tk-commento", c[2]) : "";
+    const m = valore.match(/^(\s*)(.*?)(\s*)$/);
+    let centro = escapeHtml(m[2]);
+    if (/^(["']).*\1$/.test(m[2])) centro = span("tk-stringa", m[2]);
+    else if (/^-?\d+(\.\d+)?$/.test(m[2])) centro = span("tk-numero", m[2]);
+    return escapeHtml(m[1]) + centro + escapeHtml(m[3]) + commento;
+  }
+
+  function evidenziaYaml(codice) {
+    return codice.split("\n").map(function (riga) {
+      if (/^\s*#/.test(riga)) return span("tk-commento", riga);
+      const chiave = riga.match(/^(\s*(?:- )?)([\w.-]+)(:)(.*)$/);
+      if (chiave) return escapeHtml(chiave[1]) + span("tk-proprieta", chiave[2]) + ":" + valoreYaml(chiave[4]);
+      const elenco = riga.match(/^(\s*- )(.*)$/);
+      if (elenco) return escapeHtml(elenco[1]) + valoreYaml(elenco[2]);
+      return escapeHtml(riga);
+    }).join("\n");
+  }
+
   // Colora un singolo tag, per esempio <input type="text" name="nome">
   function evidenziaTag(tag) {
     const m = tag.match(/^(<\/?|<!)([\w-]+)?([\s\S]*)$/);
@@ -411,11 +435,12 @@
       case "cpp": case "c++": return evidenziaStileC(codice, PAROLE_CPP, "cpp");
       case "css": return evidenziaCss(codice);
       case "html": return evidenziaHtml(codice);
+      case "yaml": case "yml": return evidenziaYaml(codice);
       default: return escapeHtml(codice);
     }
   }
 
-  const NOMI_LINGUE = { php: "PHP", http: "HTTP", js: "JavaScript", html: "HTML", css: "CSS", cpp: "C++" };
+  const NOMI_LINGUE = { php: "PHP", http: "HTTP", js: "JavaScript", html: "HTML", css: "CSS", cpp: "C++", yaml: "YAML" };
 
   /* ------------------------------------------------------------------------
      4. Componente "esempio PHP": le schede richiesta → server → rete → browser

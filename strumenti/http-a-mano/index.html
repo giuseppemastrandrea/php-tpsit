@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parlare HTTP a mano · TPSIT 5° anno</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="http.css">
+  <script src="../../assets/js/tema.js"></script>
+  <script src="../../assets/js/codice.js" defer></script>
+  <script src="server.js" defer></script>
+  <script src="previsioni.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body data-radice="../../">
+
+  <header class="barra">
+    <a class="barra-home" href="../../index.html">← Home <span class="testo-lungo">del corso</span></a>
+    <span class="barra-titolo">Parlare HTTP a mano</span>
+    <button type="button" class="pulsante tema-interruttore" data-tema-interruttore>☾ Scuro</button>
+  </header>
+
+  <main class="contenitore sim">
+    <h1>Parlare HTTP a mano</h1>
+    <p class="sottotitolo">
+      Due terminali simulati: a sinistra apri la connessione con <code>nc</code> (o <code>curl.exe</code>)
+      e scrivi tu la richiesta, a destra il server di PHP annota quello che riceve.
+    </p>
+
+    <details class="promemoria">
+      <summary>Promemoria</summary>
+      <div class="promemoria-corpo">
+        <div class="promemoria-colonne">
+          <div>
+            <h3>La richiesta</h3>
+            <pre class="codice"><code data-evidenziato><span class="tk-parola">POST</span> / HTTP/1.1          <span class="tk-commento">← riga di richiesta: metodo, percorso, versione</span>
+<span class="tk-proprieta">Host</span>: localhost          <span class="tk-commento">← header (Nome: valore)</span>
+<span class="tk-proprieta">Content-Type</span>: application/x-www-form-urlencoded
+<span class="tk-proprieta">Content-Length</span>: 10
+                         <span class="tk-commento">← riga vuota: ho finito gli header</span>
+<span class="tk-stringa">nome=Luigi</span>               <span class="tk-commento">← corpo (solo con POST)</span></code></pre>
+          </div>
+          <div>
+            <h3>La risposta</h3>
+            <pre class="codice"><code data-evidenziato>HTTP/1.1 <span class="tk-numero">200</span> OK          <span class="tk-commento">← status line: versione, codice, testo</span>
+<span class="tk-proprieta">Content-Type</span>: text/plain; charset=utf-8
+                         <span class="tk-commento">← riga vuota</span>
+<span class="tk-stringa">Ciao Luigi!</span>              <span class="tk-commento">← corpo</span></code></pre>
+            <p class="promemoria-codici">
+              <strong>2xx</strong> tutto bene · <strong>3xx</strong> vai altrove ·
+              <strong>4xx</strong> errore del client · <strong>5xx</strong> errore del server
+            </p>
+          </div>
+        </div>
+        <div class="tabella">
+          <table>
+            <thead><tr><th>Sistema</th><th>Aprire la connessione</th><th>Uscire</th></tr></thead>
+            <tbody>
+              <tr><td>Linux e Mac</td><td><code>nc localhost 8080</code></td><td><kbd>Ctrl</kbd> + <kbd>C</kbd></td></tr>
+              <tr><td>Windows</td><td><code>curl.exe telnet://localhost:8080</code></td><td><kbd>Ctrl</kbd> + <kbd>C</kbd></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <div class="schede" role="tablist" aria-label="Modalità">
+      <button type="button" role="tab" class="scheda-tab" id="tab-lab" aria-controls="pannello-lab" aria-selected="true">⌨ Laboratorio</button>
+      <button type="button" role="tab" class="scheda-tab" id="tab-prev" aria-controls="pannello-prev" aria-selected="false" tabindex="-1">❓ Cosa succede se…</button>
+    </div>
+
+    <!-- ========================= LABORATORIO ========================= -->
+    <section class="pannello" id="pannello-lab" role="tabpanel" aria-labelledby="tab-lab">
+
+      <div class="lab-comandi">
+        <label class="campo">
+          <span class="campo-etichetta">Sistema</span>
+          <select id="sistema">
+            <option value="unix">Linux e Mac (nc)</option>
+            <option value="windows">Windows (curl.exe)</option>
+          </select>
+        </label>
+        <div class="campo">
+          <span class="campo-etichetta">Scrivi per me</span>
+          <div class="lab-esempi">
+            <button type="button" class="pulsante" data-esempio="passo1">Passo 1 · GET</button>
+            <button type="button" class="pulsante" data-esempio="passo2">Passo 2 · query string</button>
+            <button type="button" class="pulsante" data-esempio="passo3">Passo 3 · POST</button>
+          </div>
+        </div>
+        <div class="campo lab-interruttori">
+          <label class="interruttore"><input type="checkbox" id="aiuti" checked> Aiuti e spiegazioni</label>
+          <label class="interruttore"><input type="checkbox" id="grandi"> Caratteri grandi</label>
+        </div>
+      </div>
+
+      <div class="lab-terminali">
+        <!-- Terminale del client -->
+        <div class="terminale" id="term-client">
+          <div class="terminale-barra">
+            <span class="terminale-titolo">Terminale 2 · <strong>client</strong></span>
+            <button type="button" class="terminale-ctrlc" data-ctrlc="client" title="Interrompe il programma, come Ctrl+C">Ctrl+C</button>
+          </div>
+          <div class="terminale-uscita" role="log" aria-live="polite" aria-label="Uscita del terminale del client"></div>
+          <label class="terminale-riga">
+            <span class="terminale-prompt"></span>
+            <input type="text" class="terminale-input" autocomplete="off" autocapitalize="off" spellcheck="false"
+                   aria-label="Scrivi nel terminale del client">
+          </label>
+        </div>
+
+        <!-- Terminale del server -->
+        <div class="terminale terminale-server" id="term-server">
+          <div class="terminale-barra">
+            <span class="terminale-titolo">Terminale 1 · <strong>server</strong></span>
+            <button type="button" class="terminale-ctrlc" data-ctrlc="server" title="Spegne il server, come Ctrl+C">Ctrl+C</button>
+          </div>
+          <div class="terminale-uscita" role="log" aria-live="polite" aria-label="Log del server di PHP"></div>
+          <label class="terminale-riga">
+            <span class="terminale-prompt"></span>
+            <input type="text" class="terminale-input" autocomplete="off" autocapitalize="off" spellcheck="false"
+                   aria-label="Scrivi nel terminale del server">
+          </label>
+        </div>
+      </div>
+
+      <p class="lab-stato" id="lab-stato" aria-live="polite"></p>
+
+      <!-- Cosa c'è sul server -->
+      <section class="cartella" aria-labelledby="titolo-cartella">
+        <h2 id="titolo-cartella" class="cartella-titolo">🗄 Sul server: la cartella <code>demo-http</code></h2>
+        <p class="cartella-intro">
+          Il server è stato acceso dentro questa cartella con <code>php -S localhost:8080</code>: il percorso
+          della richiesta dice quale file vuoi (<code>/conto.php</code> → <code>demo-http/conto.php</code>).
+          I percorsi senza estensione (<code>/</code>, <code>/pippo</code>…) vanno a <code>index.php</code>;
+          un file che non c'è dà <code>404</code>.
+        </p>
+        <div class="cartella-corpo">
+          <ul class="cartella-elenco" id="cartella-elenco" aria-label="File nella cartella demo-http"></ul>
+          <div class="cartella-file" id="cartella-file" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <div id="analisi" class="analisi" aria-live="polite"></div>
+
+      <div class="lab-sotto">
+        <details class="sfide" open>
+          <summary>Sfide <span id="sfide-conteggio"></span></summary>
+          <ul id="sfide-elenco" class="sfide-elenco"></ul>
+          <button type="button" class="pulsante" id="sfide-azzera">Ricomincia le sfide</button>
+        </details>
+
+      </div>
+
+      <aside class="box box-curiosita">
+        <p>
+          Il simulatore riproduce il comportamento registrato con <code>php -S</code> (PHP 8.3) e <code>nc</code>:
+          sul tuo computer versioni, date e numeri di porta possono essere diversi, ma le regole sono le stesse.
+          Si può scrivere a mano, incollare righe, usare <kbd>↑</kbd> per ripetere un comando
+          e <kbd>Ctrl</kbd> + <kbd>C</kbd> dentro il terminale.
+        </p>
+      </aside>
+    </section>
+
+    <!-- ========================= PREVISIONI ========================= -->
+    <section class="pannello" id="pannello-prev" role="tabpanel" aria-labelledby="tab-prev" hidden>
+      <p class="pannello-intro">
+        Leggi la richiesta e prova a dire cosa succede <strong>prima</strong> di girare la carta.
+        Poi controlla nel laboratorio con «Provala».
+      </p>
+      <div id="previsioni" class="previsioni"></div>
+    </section>
+  </main>
+</body>
+</html>

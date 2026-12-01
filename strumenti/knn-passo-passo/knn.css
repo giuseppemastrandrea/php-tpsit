@@ -1,0 +1,257 @@
+/* ==========================================================================
+   knn.css — stile dello strumento "KNN passo passo"
+   ========================================================================== */
+
+.knn { max-width: 84rem; }
+.knn h1 { margin-bottom: 0.2em; }
+.tenue { color: var(--testo-tenue); font-weight: 400; }
+
+/* --------------------------------------------------------------------------
+   Input
+   -------------------------------------------------------------------------- */
+.knn-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1.25rem;
+  margin: 1rem 0;
+}
+.knn-input fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0.5rem 0.9rem 0.7rem;
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  background: var(--superficie);
+}
+.knn-input legend { padding: 0 0.3rem; font-weight: 700; font-size: 0.95rem; }
+.knn-input label { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; }
+.knn-input input {
+  width: 5rem;
+  font: inherit;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--bordo);
+  border-radius: 6px;
+  background: var(--sfondo);
+  color: var(--testo);
+}
+.knn-suggerimento { flex: 1 1 18rem; margin: 0; font-size: 0.92rem; color: var(--testo-tenue); }
+
+/* --------------------------------------------------------------------------
+   Controlli e spiegazione (restano in vista sotto la barra)
+   -------------------------------------------------------------------------- */
+.knn-controlli {
+  position: sticky;
+  top: var(--altezza-barra);
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0;
+  background: var(--sfondo);
+}
+.knn-velocita { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.9rem; }
+.knn-velocita select {
+  font: inherit;
+  padding: 0.3rem;
+  border: 1px solid var(--bordo);
+  border-radius: 6px;
+  background: var(--superficie);
+  color: var(--testo);
+}
+.knn-progresso { margin-left: auto; font-size: 0.9rem; color: var(--testo-tenue); font-variant-numeric: tabular-nums; }
+
+.knn-spiegazione {
+  min-height: 3.4em;
+  margin: 0.25rem 0 1rem;
+  padding: 0.7rem 1rem;
+  border-left: 4px solid var(--accento);
+  border-radius: 0 var(--raggio) var(--raggio) 0;
+  background: var(--accento-tenue);
+}
+
+/* --------------------------------------------------------------------------
+   Due colonne: grafico | codice e lista
+   -------------------------------------------------------------------------- */
+.knn-griglia { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+@media (min-width: 64rem) {
+  .knn-griglia { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; }
+}
+.knn-colonna { min-width: 0; }
+.knn-titoletto { margin: 1.1rem 0 0.5rem; font-size: 1.05rem; }
+.knn-colonna > .knn-titoletto:first-child { margin-top: 0; }
+
+/* --------------------------------------------------------------------------
+   Grafico
+   -------------------------------------------------------------------------- */
+.knn-grafico { margin: 0; }
+.knn-grafico svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  background: var(--superficie);
+  cursor: crosshair;
+  font-family: var(--font-testo);
+}
+.knn-grafico figcaption { margin-top: 0.5rem; font-size: 0.9rem; color: var(--testo-tenue); }
+
+.griglia { stroke: var(--bordo); stroke-width: 1; }
+.griglia-fine { stroke-opacity: 0.45; }
+.asse { stroke: var(--testo-tenue); stroke-width: 2; }
+.tacca { fill: var(--testo-tenue); font-size: 14px; }
+.nome-asse { fill: var(--testo); font-size: 16px; font-weight: 700; }
+
+.linea { stroke: var(--testo-tenue); stroke-width: 1.5; stroke-opacity: 0.35; }
+.linea-scartata { stroke-opacity: 0.15; }
+.linea-vicino { stroke: var(--ok); stroke-width: 3; stroke-opacity: 0.9; }
+
+.cateto { stroke: var(--avviso); stroke-width: 2.5; stroke-dasharray: 7 5; }
+.ipotenusa { stroke: var(--accento); stroke-width: 3.5; }
+.misura {
+  fill: var(--testo);
+  font-family: var(--font-codice);
+  font-size: 15px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--superficie);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.misura-d { fill: var(--accento); }
+
+.cerchio { fill: var(--ok-tenue); fill-opacity: 0.55; stroke: var(--ok); stroke-width: 2; stroke-dasharray: 8 6; }
+
+.pkm-punto { fill: var(--superficie); stroke: var(--testo-tenue); stroke-width: 2.5; }
+.pkm-calcolato .pkm-punto { fill: var(--sfondo-alt); stroke: var(--testo); }
+.pkm-corrente .pkm-punto { fill: var(--avviso); stroke: var(--avviso); }
+.pkm-alone { fill: none; stroke: var(--avviso); stroke-width: 3; stroke-dasharray: 4 4; }
+.pkm-vicino .pkm-punto { fill: var(--ok); stroke: var(--ok); }
+.pkm-scartato { opacity: 0.45; }
+.pkm-rango { fill: var(--superficie); font-size: 13px; font-weight: 800; pointer-events: none; }
+.pkm-nome {
+  fill: var(--testo);
+  font-size: 15px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--superficie);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.pkm-corrente .pkm-nome, .pkm-vicino .pkm-nome { font-weight: 800; }
+
+.punto { fill: var(--box-provatu); stroke: var(--superficie); stroke-width: 2; }
+.punto-nome {
+  fill: var(--box-provatu);
+  font-family: var(--font-codice);
+  font-size: 15px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--superficie);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+/* animazioni: le linee si "disegnano", il cerchio si allarga */
+.ipotenusa.anima-linea { stroke-dasharray: 1; animation: disegna 0.6s ease-out; }
+.cateto.anima-linea { animation: compari 0.5s ease-out; }
+@keyframes disegna { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes compari { from { opacity: 0; } }
+.anima-cerchio { transform-box: fill-box; transform-origin: center; animation: allarga 0.6s ease-out; }
+@keyframes allarga { from { transform: scale(0.1); opacity: 0; } }
+
+/* legenda */
+.knn-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
+  margin: 0 0 0.4rem;
+  padding: 0;
+  list-style: none;
+  color: var(--testo);
+}
+.knn-legenda li { margin: 0; display: inline-flex; align-items: center; gap: 0.35rem; }
+.leg { display: inline-grid; place-items: center; width: 1.05rem; height: 1.05rem; }
+.leg-punto { background: var(--box-provatu); transform: rotate(45deg) scale(0.8); }
+.leg-corrente { border-radius: 50%; background: var(--avviso); outline: 2px dashed var(--avviso); outline-offset: 2px; }
+.leg-vicino { border-radius: 50%; background: var(--ok); color: var(--superficie); font-size: 0.7rem; font-weight: 800; }
+
+/* dati */
+.knn-dati {
+  margin-top: 1rem;
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio);
+  background: var(--superficie);
+}
+.knn-dati summary { padding: 0.55rem 1rem; font-weight: 700; cursor: pointer; }
+.knn-dati .tabella { margin: 0 1rem 1rem; }
+
+/* --------------------------------------------------------------------------
+   Codice con la riga in esecuzione
+   -------------------------------------------------------------------------- */
+.knn-codice { margin: 0; font-size: 0.84rem; }
+.knn-doc { margin: 0.4rem 0 0; font-size: 0.9rem; color: var(--testo-tenue); }
+.knn-codice code { display: block; counter-reset: none; }
+.knn-codice .riga {
+  display: block;
+  position: relative;
+  padding: 0 0.4rem 0 3.4em;
+  border-left: 4px solid transparent;
+  white-space: pre;
+}
+.knn-codice .riga::before {
+  content: attr(data-n);
+  position: absolute;
+  left: 0.4em;
+  width: 1.6em;
+  text-align: right;
+  color: var(--tk-commento);
+}
+.knn-codice .riga.attiva {
+  background: var(--accento-tenue);
+  border-left-color: var(--accento);
+}
+.knn-codice .riga.attiva::before { content: "▶" attr(data-n); color: var(--accento); font-weight: 700; left: 0; width: 2.4em; }
+
+/* --------------------------------------------------------------------------
+   Tabelle: variabili e $distanze
+   -------------------------------------------------------------------------- */
+.knn-variabili, .knn-lista { margin: 0; }
+.knn-variabili td:first-child { width: 5.5rem; }
+.knn .tabella td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.knn .tabella td.chiave { width: 4.5rem; }
+.knn .tabella td.stato { width: 6.5rem; font-size: 0.88rem; font-weight: 700; white-space: nowrap; }
+.knn .tabella tr { position: relative; }
+
+.knn .tabella tr.cambiata td,
+.knn .tabella tr.nuova td { background: var(--avviso-tenue); }
+.knn .tabella tr.nuova td:first-child,
+.knn .tabella tr.cambiata td:first-child { box-shadow: inset 4px 0 0 var(--avviso); }
+.knn .tabella tr.tenuta td { background: var(--ok-tenue); }
+.knn .tabella tr.tenuta td.stato { color: var(--ok); }
+.knn .tabella tr.scartata td { color: var(--testo-tenue); }
+.knn .tabella tr.scartata td code { text-decoration: line-through; opacity: 0.7; }
+
+.knn-vuota { margin: 0.4rem 0 0; color: var(--testo-tenue); font-style: italic; }
+.knn-risultato pre { margin: 0; font-size: 0.88rem; }
+
+.knn .box { margin-top: 2rem; }
+
+/* telefono: controlli non fissi, stato abbreviato in ✓ / ✗ */
+@media (max-width: 40rem) {
+  .knn-controlli { position: static; }
+  .knn .tabella td.stato { width: 2rem; }
+  .stato-testo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anima-linea, .anima-cerchio { animation: none; }
+}
+
+@media print {
+  .knn-controlli, .knn-input { display: none; }
+}

@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calcoli e caselle di controllo · TPSIT 5° anno</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/dispensa.css">
+  <script src="../../assets/js/tema.js"></script>
+  <script src="../../corso.js" defer></script>
+  <script src="../../assets/js/corso-ui.js" defer></script>
+  <script src="../../assets/js/dispensa.js" defer></script>
+  <script src="../../assets/js/codice.js" defer></script>
+</head>
+<body data-radice="../../" data-modulo="05-calcoli-checkbox">
+
+  <header class="barra">
+    <button type="button" class="pulsante indice-apri" aria-controls="indice" aria-expanded="false">☰ Indice</button>
+    <a class="barra-home" href="../../index.html">← Home <span class="testo-lungo">del corso</span></a>
+    <span class="barra-titolo">Calcoli e caselle di controllo</span>
+    <button type="button" class="pulsante tema-interruttore" data-tema-interruttore>☾ Scuro</button>
+  </header>
+
+  <div class="dispensa">
+    <nav class="dispensa-indice" id="indice" aria-label="Indice della dispensa">
+      <p class="indice-titolo">Indice</p>
+      <ol data-indice></ol>
+    </nav>
+
+    <main class="dispensa-contenuto">
+      <header class="dispensa-intestazione">
+        <p class="scheda-numero">Modulo 05</p>
+        <h1>Calcoli e caselle di controllo</h1>
+        <p class="sottotitolo">Operatori aritmetici, checkbox e messaggi di errore in un modulo HTML.</p>
+      </header>
+
+      <!-- ================================================================
+           INTRODUZIONE
+           ================================================================ -->
+      <section>
+        <h2 id="introduzione">Introduzione</h2>
+
+        <p>Nel modulo 02 hai mandato al server testo scritto dall'utente. Ora i dati sono <strong>numeri</strong> da usare nei calcoli, e l'utente sceglie le opzioni con delle <strong>caselle di controllo</strong> (in inglese <em>checkbox</em>). E se l'utente sbaglia, la pagina glielo deve dire.</p>
+
+        <blockquote class="traccia">
+          <p>Scrivi una calcolatrice. L'utente scrive due numeri, <code>a</code> e <code>b</code>, e spunta le operazioni da fare: somma, differenza, prodotto, quoziente. La pagina mostra i risultati. Se manca un numero, se non è un numero o se non c'è nessuna operazione spuntata, mostra un messaggio di errore sopra il modulo.</p>
+        </blockquote>
+
+        <p>Per risolverla ti servono tre cose: sapere <strong>che cosa arriva</strong> al server da una casella di controllo, <strong>fare i conti</strong> in PHP e <strong>controllare</strong> i dati prima di usarli.</p>
+      </section>
+
+      <!-- ================================================================
+           1. IL MODULO
+           ================================================================ -->
+      <section>
+        <h2 id="s1">1. Il modulo: campi di testo e caselle di controllo</h2>
+
+        <p>Il modulo ha due campi di testo e quattro caselle. Nel <code>&lt;head&gt;</code> c'è un <code>&lt;style&gt;</code> di poche righe: quanto basta per mettere ogni campo su una riga e far risaltare gli errori.</p>
+
+        <script type="text/plain" data-php="calcolatrice.html" data-url="http://localhost/tpsit/calcolatrice.html">
+          <!DOCTYPE html>
+          <html lang="it">
+          <head>
+            <meta charset="UTF-8">
+            <title>Calcolatrice</title>
+            <style>
+              body { font-family: sans-serif; max-width: 30rem; margin: 2rem auto; }
+              label { display: block; margin: 0.4rem 0; }
+              .errore { color: #b00020; border-left: 4px solid #b00020; padding-left: 0.5rem; }
+            </style>
+          </head>
+          <body>
+            <h1>Calcolatrice</h1>
+            <form action="calcola.php" method="post">
+              <label>a: <input type="text" name="a"></label>
+              <label>b: <input type="text" name="b"></label>
+              <p>Operazioni:</p>
+              <label><input type="checkbox" name="operazioni[]" value="somma"> somma</label>
+              <label><input type="checkbox" name="operazioni[]" value="differenza"> differenza</label>
+              <label><input type="checkbox" name="operazioni[]" value="prodotto"> prodotto</label>
+              <label><input type="checkbox" name="operazioni[]" value="quoziente"> quoziente</label>
+              <p><button type="submit">Calcola</button></p>
+            </form>
+          </body>
+          </html>
+        </script>
+        <script type="text/plain" data-html>
+          <!DOCTYPE html>
+          <html lang="it">
+          <head>
+            <meta charset="UTF-8">
+            <title>Calcolatrice</title>
+            <style>
+              body { font-family: sans-serif; max-width: 30rem; margin: 2rem auto; }
+              label { display: block; margin: 0.4rem 0; }
+              .errore { color: #b00020; border-left: 4px solid #b00020; padding-left: 0.5rem; }
+            </style>
+          </head>
+          <body>
+            <h1>Calcolatrice</h1>
+            <form action="calcola.php" method="post">
+              <label>a: <input type="text" name="a"></label>
+              <label>b: <input type="text" name="b"></label>
+              <p>Operazioni:</p>
+              <label><input type="checkbox" name="operazioni[]" value="somma"> somma</label>
+              <label><input type="checkbox" name="operazioni[]" value="differenza"> differenza</label>
+              <label><input type="checkbox" name="operazioni[]" value="prodotto"> prodotto</label>
+              <label><input type="checkbox" name="operazioni[]" value="quoziente"> quoziente</label>
+              <p><button type="submit">Calcola</button></p>
+            </form>
+          </body>
+          </html>
+        </script>
+
+        <div class="tabella">
+          <table>
+            <thead><tr><th>Nella casella</th><th>A cosa serve</th></tr></thead>
+            <tbody>
+              <tr><td><code>type="checkbox"</code></td><td>è una casella da spuntare</td></tr>
+              <tr><td><code>name="operazioni[]"</code></td><td>la <strong>chiave</strong>; le parentesi <code>[]</code> dicono a PHP di raccogliere tutte le caselle spuntate in un array</td></tr>
+              <tr><td><code>value="somma"</code></td><td>il <strong>valore</strong> che parte se la casella è spuntata</td></tr>
+              <tr><td><code>checked</code> (facoltativo)</td><td>la casella è già spuntata quando la pagina si apre</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>La classe <code>.errore</code> non serve ancora: la userai nella sezione 4. Nota che l'errore si riconosce dal colore <strong>e</strong> dalla barra a sinistra: chi non distingue il rosso lo vede lo stesso.</p>
+
+        <aside class="box box-regola">
+          <p><strong>Regola</strong>: il browser spedisce <strong>solo le caselle spuntate</strong>. Una casella non spuntata non manda niente: né la chiave, né il valore.</p>
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           2. CHE COSA ARRIVA A PHP
+           ================================================================ -->
+      <section>
+        <h2 id="s2">2. Che cosa arriva a PHP</h2>
+
+        <p>L'utente scrive 7 e 2, spunta <strong>somma</strong> e <strong>quoziente</strong> e preme Calcola. Per vedere che cosa trova PHP, per ora <code>calcola.php</code> si limita a mostrare <code>$_POST</code> con <code>print_r</code> (modulo 02):</p>
+
+        <script type="text/plain" data-php="calcola.php" data-metodo="POST" data-url="http://localhost/tpsit/calcola.php" data-corpo="a=7&amp;b=2&amp;operazioni%5B%5D=somma&amp;operazioni%5B%5D=quoziente">
+          <pre>
+          <?php
+          print_r($_POST);
+          ?>
+          </pre>
+        </script>
+        <script type="text/plain" data-html>
+          <pre>
+          Array
+          (
+              [a] => 7
+              [b] => 2
+              [operazioni] => Array
+                  (
+                      [0] => somma
+                      [1] => quoziente
+                  )
+
+          )
+          </pre>
+        </script>
+
+        <p>Nella scheda ⓪ il browser ha scritto le parentesi come <code>%5B%5D</code>: è il modo di codificare <code>[</code> e <code>]</code> in una richiesta. La chiave <code>operazioni[]</code> compare <strong>due volte</strong>, una per casella spuntata. PHP le raccoglie in una sola chiave, <code>"operazioni"</code>, il cui valore è a sua volta un array di coppie: <code>0 → "somma"</code>, <code>1 → "quoziente"</code>.</p>
+
+        <p>E se l'utente non spunta niente?</p>
+
+        <script type="text/plain" data-php="calcola.php" data-metodo="POST" data-url="http://localhost/tpsit/calcola.php" data-corpo="a=7&amp;b=2">
+          <pre>
+          <?php
+          print_r($_POST);
+          ?>
+          </pre>
+        </script>
+        <script type="text/plain" data-html>
+          <pre>
+          Array
+          (
+              [a] => 7
+              [b] => 2
+          )
+          </pre>
+        </script>
+
+        <p>La chiave <code>"operazioni"</code> <strong>non esiste</strong>. Prima di usarla dovrai controllarla con <code>isset</code>, altrimenti PHP dà il Warning <code>Undefined array key</code>. I campi di testo, invece, partono sempre, anche vuoti: <code>a=</code> arriva come stringa vuota <code>""</code>.</p>
+
+        <aside class="box box-prova">
+          <p>Salva <code>calcolatrice.html</code> e questo <code>calcola.php</code> nella cartella <code>tpsit</code>. Con <kbd>F12</kbd> → Rete → Payload guarda le coppie inviate: spunta una casella, poi tre, poi nessuna.</p>
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           3. GLI OPERATORI ARITMETICI
+           ================================================================ -->
+      <section>
+        <h2 id="s3">3. Gli operatori aritmetici</h2>
+
+        <div class="tabella">
+          <table>
+            <thead><tr><th>Operatore</th><th>Operazione</th><th>Esempio</th><th>Risultato</th></tr></thead>
+            <tbody>
+              <tr><td><code>+</code></td><td>somma</td><td><code>7 + 2</code></td><td><code>9</code></td></tr>
+              <tr><td><code>-</code></td><td>differenza</td><td><code>7 - 2</code></td><td><code>5</code></td></tr>
+              <tr><td><code>*</code></td><td>prodotto</td><td><code>7 * 2</code></td><td><code>14</code></td></tr>
+              <tr><td><code>/</code></td><td>quoziente</td><td><code>7 / 2</code></td><td><code>3.5</code></td></tr>
+              <tr><td><code>%</code></td><td>resto della divisione intera</td><td><code>7 % 2</code></td><td><code>1</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Come in matematica, <code>*</code>, <code>/</code> e <code>%</code> vengono prima di <code>+</code> e <code>-</code>; le parentesi cambiano l'ordine.</p>
+
+        <script type="text/plain" data-php="conti.php" data-url="http://localhost/tpsit/conti.php">
+          <?php
+          $a = 7;
+          $b = 2;
+          echo "<p>a / b = " . ($a / $b) . "</p>";
+          echo "<p>a % b = " . ($a % $b) . "</p>";
+          echo "<p>a + b * 3 = " . ($a + $b * 3) . "</p>";
+          echo "<p>(a + b) * 3 = " . (($a + $b) * 3) . "</p>";
+          ?>
+        </script>
+        <script type="text/plain" data-html>
+          <p>a / b = 3.5</p><p>a % b = 1</p><p>a + b * 3 = 13</p><p>(a + b) * 3 = 27</p>
+        </script>
+
+        <p>Nella scheda ② ci sono solo i risultati: i conti li ha fatti PHP, sul server. Nota anche il punto in <code>3.5</code>: PHP scrive i decimali all'inglese.</p>
+
+        <aside class="box box-attenzione" data-titolo="⚠ Attenzione: le parentesi intorno al calcolo">
+          <p>In <code>"a / b = " . ($a / $b)</code> le parentesi servono: il punto <code>.</code> concatena, e senza parentesi PHP proverebbe a concatenare prima di calcolare.</p>
+        </aside>
+
+        <h3 id="s3-1">3.1 Dal modulo arrivano stringhe</h3>
+
+        <p><code>$_POST["a"]</code> non è il numero 7: è la <strong>stringa</strong> <code>"7"</code>. Nei calcoli PHP la converte da solo, ma è meglio farlo tu, una volta, con <code>(float)</code> davanti al valore:</p>
+
+        <script type="text/plain" data-php="tipi.php" data-metodo="POST" data-url="http://localhost/tpsit/tipi.php" data-corpo="a=7&amp;b=2">
+          <pre>
+          <?php
+          var_dump($_POST["a"]);
+          var_dump($_POST["a"] . $_POST["b"]);
+          var_dump($_POST["a"] + $_POST["b"]);
+
+          $a = (float) $_POST["a"];
+          var_dump($a);
+          ?>
+          </pre>
+        </script>
+        <script type="text/plain" data-html>
+          <pre>
+          string(1) "7"
+          string(2) "72"
+          int(9)
+          float(7)
+          </pre>
+        </script>
+
+        <p>Con <code>.</code> i due testi vengono attaccati: <code>"72"</code>. Con <code>+</code> vengono sommati: <code>9</code>. <code>(float)</code> trasforma la stringa in un numero con la virgola (in PHP si dice <em>float</em>).</p>
+      </section>
+
+      <!-- ================================================================
+           4. I MESSAGGI DI ERRORE
+           ================================================================ -->
+      <section>
+        <h2 id="s4">4. I messaggi di errore</h2>
+
+        <p>L'utente può lasciare un campo vuoto, scrivere "tre" al posto di 3, dimenticare le caselle. Prima di calcolare, PHP <strong>controlla</strong> i dati e mette ogni problema in un array <code>$errori</code>:</p>
+
+        <script type="text/plain" data-codice="php">
+          <?php
+          $errori = [];
+
+          if ($a === "" || $b === "") {
+              $errori[] = "Scrivi tutti e due i numeri.";
+          } elseif (!is_numeric($a) || !is_numeric($b)) {
+              $errori[] = "In a e in b servono dei numeri.";
+          }
+          if (!isset($_POST["operazioni"])) {
+              $errori[] = "Spunta almeno un'operazione.";
+          }
+          ?>
+        </script>
+
+        <div class="tabella">
+          <table>
+            <thead><tr><th>Codice</th><th>Significato</th></tr></thead>
+            <tbody>
+              <tr><td><code>$errori = [];</code></td><td>un array vuoto: ancora nessuna coppia</td></tr>
+              <tr><td><code>$errori[] = "...";</code></td><td>aggiunge una coppia in fondo, con la prima chiave libera: 0, poi 1, poi 2</td></tr>
+              <tr><td><code>||</code></td><td>"oppure": la condizione è vera se almeno una delle due è vera</td></tr>
+              <tr><td><code>elseif</code></td><td>"altrimenti, se": si controlla solo se la condizione prima era falsa</td></tr>
+              <tr><td><code>is_numeric($a)</code></td><td>vero se la stringa rappresenta un numero: <code>"7"</code>, <code>"-2"</code>, <code>"3.5"</code> sì; <code>"tre"</code> e <code>"3,5"</code> no</td></tr>
+              <tr><td><code>count($errori)</code></td><td>quante coppie ci sono nell'array: se è 0, non ci sono errori</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Per mostrare gli errori si scorre l'array con <code>foreach</code>: ripete il blocco tra graffe <strong>una volta per ogni coppia</strong>, e a ogni giro mette il valore nella variabile scritta dopo <code>as</code>. L'utente lascia vuoto b e non spunta niente:</p>
+
+        <script type="text/plain" data-php="errori.php" data-metodo="POST" data-url="http://localhost/tpsit/errori.php" data-corpo="a=7&amp;b=">
+          <?php
+          $a = $_POST["a"];
+          $b = $_POST["b"];
+          $errori = [];
+
+          if ($a === "" || $b === "") {
+              $errori[] = "Scrivi tutti e due i numeri.";
+          } elseif (!is_numeric($a) || !is_numeric($b)) {
+              $errori[] = "In a e in b servono dei numeri.";
+          }
+          if (!isset($_POST["operazioni"])) {
+              $errori[] = "Spunta almeno un'operazione.";
+          }
+
+          foreach ($errori as $errore) {
+              echo "<p class=\"errore\">⚠ $errore</p>";
+          }
+          ?>
+        </script>
+        <script type="text/plain" data-html>
+          <p class="errore">⚠ Scrivi tutti e due i numeri.</p><p class="errore">⚠ Spunta almeno un'operazione.</p>
+        </script>
+
+        <p>Il simbolo ⚠ fa parte del messaggio: anche senza colori, si capisce che è un errore.</p>
+
+        <aside class="box box-server">
+          <p>I controlli li fa il <strong>server</strong>. Il browser riceve solo i messaggi già pronti: non sa quali regole li hanno prodotti, e non le può aggirare.</p>
+        </aside>
+
+        <aside class="box box-attenzione" data-titolo="⚠ Attenzione: la divisione per zero">
+          <p>Se b vale 0 e l'utente spunta quoziente, <code>$a / $b</code> blocca lo script con <code>Fatal error: Uncaught DivisionByZeroError</code>. Nell'esempio completo questo caso dà un messaggio al posto del risultato.</p>
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           5. ESEMPIO COMPLETO
+           ================================================================ -->
+      <section>
+        <h2 id="s5">5. Esempio completo: la calcolatrice</h2>
+
+        <p>Tutto in un file, <code>calcola.php</code>, che manda il modulo <strong>a se stesso</strong>, come nel modulo 02. Il PHP in alto controlla e calcola; l'HTML sotto mostra errori, risultati e modulo. Prima richiesta: l'utente apre la pagina.</p>
+
+        <script type="text/plain" data-php="calcola.php" data-metodo="GET" data-url="http://localhost/tpsit/calcola.php">
+          <?php
+          $errori = [];
+          $risultati = "";
+
+          if ($_SERVER["REQUEST_METHOD"] === "POST") {
+              $a = $_POST["a"];
+              $b = $_POST["b"];
+
+              // controlli
+              if ($a === "" || $b === "") {
+                  $errori[] = "Scrivi tutti e due i numeri.";
+              } elseif (!is_numeric($a) || !is_numeric($b)) {
+                  $errori[] = "In a e in b servono dei numeri.";
+              }
+              if (!isset($_POST["operazioni"])) {
+                  $errori[] = "Spunta almeno un'operazione.";
+              }
+
+              // calcoli, solo se non ci sono errori
+              if (count($errori) === 0) {
+                  $a = (float) $a;
+                  $b = (float) $b;
+                  foreach ($_POST["operazioni"] as $operazione) {
+                      if ($operazione === "somma") {
+                          $risultati .= "<li>$a + $b = " . ($a + $b) . "</li>";
+                      } elseif ($operazione === "differenza") {
+                          $risultati .= "<li>$a - $b = " . ($a - $b) . "</li>";
+                      } elseif ($operazione === "prodotto") {
+                          $risultati .= "<li>$a × $b = " . ($a * $b) . "</li>";
+                      } elseif ($operazione === "quoziente" && $b === 0.0) {
+                          $errori[] = "Non si può dividere per zero.";
+                      } elseif ($operazione === "quoziente") {
+                          $risultati .= "<li>$a : $b = " . ($a / $b) . "</li>";
+                      }
+                  }
+              }
+          }
+          ?>
+          <!DOCTYPE html>
+          <html lang="it">
+          <head>
+            <meta charset="UTF-8">
+            <title>Calcolatrice</title>
+            <style>
+              body { font-family: sans-serif; max-width: 30rem; margin: 2rem auto; }
+              label { display: block; margin: 0.4rem 0; }
+              .errore { color: #b00020; border-left: 4px solid #b00020; padding-left: 0.5rem; }
+            </style>
+          </head>
+          <body>
+            <h1>Calcolatrice</h1>
+          <?php
+          foreach ($errori as $errore) {
+              echo "<p class=\"errore\">⚠ $errore</p>\n";
+          }
+          if ($risultati !== "") {
+              echo "<ul>$risultati</ul>\n";
+          }
+          ?>
+            <form action="calcola.php" method="post">
+              <label>a: <input type="text" name="a"></label>
+              <label>b: <input type="text" name="b"></label>
+              <p>Operazioni:</p>
+              <label><input type="checkbox" name="operazioni[]" value="somma"> somma</label>
+              <label><input type="checkbox" name="operazioni[]" value="differenza"> differenza</label>
+              <label><input type="checkbox" name="operazioni[]" value="prodotto"> prodotto</label>
+              <label><input type="checkbox" name="operazioni[]" value="quoziente"> quoziente</label>
+              <p><button type="submit">Calcola</button></p>
+            </form>
+          </body>
+          </html>
+        </script>
+        <script type="text/plain" data-html>
+          <!DOCTYPE html>
+          <html lang="it">
+          <head>
+            <meta charset="UTF-8">
+            <title>Calcolatrice</title>
+            <style>
+              body { font-family: sans-serif; max-width: 30rem; margin: 2rem auto; }
+              label { display: block; margin: 0.4rem 0; }
+              .errore { color: #b00020; border-left: 4px solid #b00020; padding-left: 0.5rem; }
+            </style>
+          </head>
+          <body>
+            <h1>Calcolatrice</h1>
+            <form action="calcola.php" method="post">
+              <label>a: <input type="text" name="a"></label>
+              <label>b: <input type="text" name="b"></label>
+              <p>Operazioni:</p>
+              <label><input type="checkbox" name="operazioni[]" value="somma"> somma</label>
+              <label><input type="checkbox" name="operazioni[]" value="differenza"> differenza</label>
+              <label><input type="checkbox" name="operazioni[]" value="prodotto"> prodotto</label>
+              <label><input type="checkbox" name="operazioni[]" value="quoziente"> quoziente</label>
+              <p><button type="submit">Calcola</button></p>
+            </form>
+          </body>
+          </html>
+        </script>
+
+        <p>Con GET nessun controllo e nessun calcolo: <code>$errori</code> è vuoto, <code>$risultati</code> pure, e parte solo il modulo. Seconda richiesta: 7 e 2, con somma e quoziente.</p>
+
+        <script type="text/plain" data-php="calcola.php" data-metodo="POST" data-url="http://localhost/tpsit/calcola.php" data-corpo="a=7&amp;b=2&amp;operazioni%5B%5D=somma&amp;operazioni%5B%5D=quoziente">
+          <?php
+          $errori = [];
+          $risultati = "";
+
+          if ($_SERVER["REQUEST_METHOD"] === "POST") {
+              $a = $_POST["a"];
+              $b = $_POST["b"];
+
+              // controlli
+              if ($a === "" || $b === "") {
+                  $errori[] = "Scrivi tutti e due i numeri.";
+              } elseif (!is_numeric($a) || !is_numeric($b)) {
+                  $errori[] = "In a e in b servono dei numeri.";
+              }
+              if (!isset($_POST["operazioni"])) {
+                  $errori[] = "Spunta almeno un'operazione.";
+              }
+
+              // calcoli, solo se non ci sono errori
+              if (count($errori) === 0) {
+                  $a = (float) $a;
+                  $b = (float) $b;
+                  foreach ($_POST["operazioni"] as $operazione) {
+                      if ($operazione === "somma") {
+                          $risultati .= "<li>$a + $b = " . ($a + $b) . "</li>";
+                      } elseif ($operazione === "differenza") {
+                          $risultati .= "<li>$a - $b = " . ($a - $b) . "</li>";
+                      } elseif ($operazione === "prodotto") {
+                          $risultati .= "<li>$a × $b = " . ($a * $b) . "</li>";
+                      } elseif ($operazione === "quoziente" && $b === 0.0) {
+                          $errori[] = "Non si può dividere per zero.";
+                      } elseif ($operazione === "quoziente") {
+                          $risultati .= "<li>$a : $b = " . ($a / $b) . "</li>";
+                      }
+                  }
+              }
+          }
+          ?>
+          <!DOCTYPE html>
+          <html lang="it">
+          <head>
+            <meta charset="UTF-8">
+            <title>Calcolatrice</title>
+            <style>
+              body { font-family: sans-serif; max-width: 30rem; margin: 2rem auto; }
+              label { display: block; margin: 0.4rem 0; }
+              .errore { color: #b00020; border-left: 4px solid #b00020; padding-left: 0.5rem; }
+            </style>
+          </head>
+          <body>
+            <h1>Calcolatrice</h1>
+          <?php
+          foreach ($errori as $errore) {
+              echo "<p class=\"errore\">⚠ $errore</p>\n";
+          }
+          if ($risultati !== "") {
+              echo "<ul>$risultati</ul>\n";
+          }
+          ?>
+            <form action="calcola.php" method="post">
+              <label>a: <input type="text" name="a"></label>
+              <label>b: <input type="text" name="b"></label>
+              <p>Operazioni:</p>
+              <label><input type="checkbox" name="operazioni[]" value="somma"> somma</label>
+              <label><input type="checkbox" name="operazioni[]" value="differenza"> differenza</label>
+              <label><input type="checkbox" name="operazioni[]" value="prodotto"> prodotto</label>
+              <label><input type="checkbox" name="operazioni[]" value="quoziente"> quoziente</label>
+              <p><button type="submit">Calcola</button></p>
+            </form>
+          </body>
+          </html>
+        </script>
+        <script type="text/plain" data-html>
+          <!DOCTYPE html>
+          <html lang="it">
+          <head>
+            <meta charset="UTF-8">
+            <title>Calcolatrice</title>
+            <style>
+              body { font-family: sans-serif; max-width: 30rem; margin: 2rem auto; }
+              label { display: block; margin: 0.4rem 0; }
+              .errore { color: #b00020; border-left: 4px solid #b00020; padding-left: 0.5rem; }
+            </style>
+          </head>
+          <body>
+            <h1>Calcolatrice</h1>
+          <ul><li>7 + 2 = 9</li><li>7 : 2 = 3.5</li></ul>
+            <form action="calcola.php" method="post">
+              <label>a: <input type="text" name="a"></label>
+              <label>b: <input type="text" name="b"></label>
+              <p>Operazioni:</p>
+              <label><input type="checkbox" name="operazioni[]" value="somma"> somma</label>
+              <label><input type="checkbox" name="operazioni[]" value="differenza"> differenza</label>
+              <label><input type="checkbox" name="operazioni[]" value="prodotto"> prodotto</label>
+              <label><input type="checkbox" name="operazioni[]" value="quoziente"> quoziente</label>
+              <p><button type="submit">Calcola</button></p>
+            </form>
+          </body>
+          </html>
+        </script>
+
+        <p>Terza richiesta: l'utente scrive "tre" in a e non spunta niente.</p>
+
+        <script type="text/plain" data-php="calcola.php" data-metodo="POST" data-url="http://localhost/tpsit/calcola.php" data-corpo="a=tre&amp;b=2">
+          <?php
+          $errori = [];
+          $risultati = "";
+
+          if ($_SERVER["REQUEST_METHOD"] === "POST") {
+              $a = $_POST["a"];
+              $b = $_POST["b"];
+
+              // controlli
+              if ($a === "" || $b === "") {
+                  $errori[] = "Scrivi tutti e due i numeri.";
+              } elseif (!is_numeric($a) || !is_numeric($b)) {
+                  $errori[] = "In a e in b servono dei numeri.";
+              }
+              if (!isset($_POST["operazioni"])) {
+                  $errori[] = "Spunta almeno un'operazione.";
+              }
+
+              // calcoli, solo se non ci sono errori
+              if (count($errori) === 0) {
+                  $a = (float) $a;
+                  $b = (float) $b;
+                  foreach ($_POST["operazioni"] as $operazione) {
+                      if ($operazione === "somma") {
+                          $risultati .= "<li>$a + $b = " . ($a + $b) . "</li>";
+                      } elseif ($operazione === "differenza") {
+                          $risultati .= "<li>$a - $b = " . ($a - $b) . "</li>";
+                      } elseif ($operazione === "prodotto") {
+                          $risultati .= "<li>$a × $b = " . ($a * $b) . "</li>";
+                      } elseif ($operazione === "quoziente" && $b === 0.0) {
+                          $errori[] = "Non si può dividere per zero.";
+                      } elseif ($operazione === "quoziente") {
+                          $risultati .= "<li>$a : $b = " . ($a / $b) . "</li>";
+                      }
+                  }
+              }
+          }
+          ?>
+          <!DOCTYPE html>
+          <html lang="it">
+          <head>
+            <meta charset="UTF-8">
+            <title>Calcolatrice</title>
+            <style>
+              body { font-family: sans-serif; max-width: 30rem; margin: 2rem auto; }
+              label { display: block; margin: 0.4rem 0; }
+              .errore { color: #b00020; border-left: 4px solid #b00020; padding-left: 0.5rem; }
+            </style>
+          </head>
+          <body>
+            <h1>Calcolatrice</h1>
+          <?php
+          foreach ($errori as $errore) {
+              echo "<p class=\"errore\">⚠ $errore</p>\n";
+          }
+          if ($risultati !== "") {
+              echo "<ul>$risultati</ul>\n";
+          }
+          ?>
+            <form action="calcola.php" method="post">
+              <label>a: <input type="text" name="a"></label>
+              <label>b: <input type="text" name="b"></label>
+              <p>Operazioni:</p>
+              <label><input type="checkbox" name="operazioni[]" value="somma"> somma</label>
+              <label><input type="checkbox" name="operazioni[]" value="differenza"> differenza</label>
+              <label><input type="checkbox" name="operazioni[]" value="prodotto"> prodotto</label>
+              <label><input type="checkbox" name="operazioni[]" value="quoziente"> quoziente</label>
+              <p><button type="submit">Calcola</button></p>
+            </form>
+          </body>
+          </html>
+        </script>
+        <script type="text/plain" data-html>
+          <!DOCTYPE html>
+          <html lang="it">
+          <head>
+            <meta charset="UTF-8">
+            <title>Calcolatrice</title>
+            <style>
+              body { font-family: sans-serif; max-width: 30rem; margin: 2rem auto; }
+              label { display: block; margin: 0.4rem 0; }
+              .errore { color: #b00020; border-left: 4px solid #b00020; padding-left: 0.5rem; }
+            </style>
+          </head>
+          <body>
+            <h1>Calcolatrice</h1>
+          <p class="errore">⚠ In a e in b servono dei numeri.</p>
+          <p class="errore">⚠ Spunta almeno un'operazione.</p>
+            <form action="calcola.php" method="post">
+              <label>a: <input type="text" name="a"></label>
+              <label>b: <input type="text" name="b"></label>
+              <p>Operazioni:</p>
+              <label><input type="checkbox" name="operazioni[]" value="somma"> somma</label>
+              <label><input type="checkbox" name="operazioni[]" value="differenza"> differenza</label>
+              <label><input type="checkbox" name="operazioni[]" value="prodotto"> prodotto</label>
+              <label><input type="checkbox" name="operazioni[]" value="quoziente"> quoziente</label>
+              <p><button type="submit">Calcola</button></p>
+            </form>
+          </body>
+          </html>
+        </script>
+
+        <p>Le tre richieste hanno la stessa scheda ①, ma schede ⓪ e ② diverse. Nella ② della terza non ci sono né <code>$a</code> né <code>is_numeric</code>: solo i due messaggi, pronti per il browser.</p>
+
+        <aside class="box box-attenzione" data-titolo="⚠ Attenzione: il modulo si svuota">
+          <p>Dopo l'invio i campi tornano vuoti: è una pagina nuova, e PHP rispedisce il modulo così com'è scritto. Per lasciare i numeri dell'utente nei campi, l'attributo <code>value</code> va riempito da PHP (esercizio 4).</p>
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           6. RIEPILOGO ED ESERCIZI
+           ================================================================ -->
+      <section>
+        <h2 id="s6">6. Riepilogo ed esercizi</h2>
+
+        <div class="tabella">
+          <table>
+            <thead><tr><th>Concetto</th><th>In una frase</th></tr></thead>
+            <tbody>
+              <tr><td><code>type="checkbox"</code></td><td>casella da spuntare; parte <strong>solo se spuntata</strong></td></tr>
+              <tr><td><code>name="operazioni[]"</code></td><td>tutte le caselle spuntate finiscono nell'array <code>$_POST["operazioni"]</code></td></tr>
+              <tr><td><code>+ - * / %</code></td><td>somma, differenza, prodotto, quoziente, resto</td></tr>
+              <tr><td><code>(float)</code></td><td>trasforma la stringa che arriva dal modulo in un numero</td></tr>
+              <tr><td><code>is_numeric</code></td><td>vero se la stringa rappresenta un numero</td></tr>
+              <tr><td><code>$errori[] = "...";</code></td><td>aggiunge un messaggio in fondo all'array</td></tr>
+              <tr><td><code>count</code></td><td>quante coppie ha un array</td></tr>
+              <tr><td><code>foreach ($array as $valore)</code></td><td>ripete il blocco per ogni coppia dell'array</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <aside class="box box-prova-tu" data-titolo="✎ Prova tu: 1. Prevedi i risultati">
+          <p>Scrivi su un foglio che cosa stampa <code>echo</code> per ognuna di queste espressioni. Poi verifica sul tuo server.</p>
+          <script type="text/plain" data-codice="testo">
+            2 + 3 * 4
+            (2 + 3) * 4
+            17 % 5
+            9 / 3
+            9 / 2
+            "5" + "5"
+            "5" . "5"
+          </script>
+        </aside>
+
+        <aside class="box box-prova-tu" data-titolo="✎ Prova tu: 2. Il resto">
+          <p>Aggiungi alla calcolatrice una quinta casella, <strong>resto</strong>, che calcola <code>a % b</code>. Che cosa succede con b uguale a 0?</p>
+        </aside>
+
+        <aside class="box box-prova-tu" data-titolo="✎ Prova tu: 3. Pari o dispari">
+          <p>Aggiungi una casella <strong>pari o dispari</strong>: per ognuno dei due numeri la pagina scrive se è pari o dispari. Suggerimento: guarda il resto della divisione per 2.</p>
+        </aside>
+
+        <aside class="box box-prova-tu" data-titolo="✎ Prova tu: 4. Non perdere i numeri">
+          <p>Fai in modo che, dopo l'invio, i campi a e b mostrino ancora quello che l'utente aveva scritto, anche quando c'è un errore. Ricorda: i dati dell'utente passano sempre da <code>htmlspecialchars</code>.</p>
+        </aside>
+
+        <aside class="box box-prova-tu" data-titolo="✎ Prova tu: 5. Il preventivo">
+          <p>Crea <code>preventivo.php</code> con un campo "numero di persone" e tre caselle: pranzo (12 €), visita guidata (8 €), trasporto (5 €). La pagina mostra il costo per persona e il totale. Messaggi di errore se il numero di persone è vuoto, non è un numero o è minore di 1.</p>
+        </aside>
+      </section>
+
+      <nav class="nav-moduli" data-navigazione-moduli aria-label="Altri moduli"></nav>
+    </main>
+  </div>
+
+</body>
+</html>

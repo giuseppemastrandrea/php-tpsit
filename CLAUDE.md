@@ -15,6 +15,11 @@ durante l'anno: un **modulo** (dispensa) per ogni argomento, più eventuali **st
 - Ambiente di laboratorio: **Windows**, con **XAMPP** (Apache sulla porta 80, document root
   `C:\xampp\htdocs`) oppure **EasyPHP Devserver 17** (Apache sulla porta 8080, document root `eds-www`).
   Non si spiega l'installazione: solo avvio dei server, porte, DocumentRoot e cenni a `httpd.conf`. Cartella degli esercizi: `htdocs/tpsit/`.
+- **Dal modulo 06 si usa solo Docker** (Docker Desktop su Windows): ogni progetto è un'app Docker Compose,
+  cartella `nome-progetto/` con `compose.yaml` e `src/` (DocumentRoot `/var/www/html`). Servizi standard:
+  `web` (`php:8.3-apache`, porta 8080), `db` (`mariadb:11.4`, nessuna porta pubblicata, volume `dati-db`),
+  `phpmyadmin` (`phpmyadmin:5.2`, porta 8081). XAMPP ed EasyPHP restano solo nei moduli 01–05.
+  L'immagine `php:apache` non ha `mysqli`/`pdo_mysql`: servirà un Dockerfile quando PHP userà il database.
 
 ## Vincoli tecnici
 
@@ -49,6 +54,10 @@ assets/
 controlli/
   verifica-esempi.php     esegue gli esempi (simulando GET/POST/$_SERVER), confronta o riempie l'output
   catture-php-net.py      rifà gli screenshot di php.net del modulo 03 (Chrome headless + ImageMagick)
+strumenti/
+  http-a-mano/            "Parlare HTTP a mano": nc/curl.exe + php -S simulati. server.js riproduce
+                          il server di sviluppo di PHP (comportamenti registrati dal vero con PHP 8.3 e nc:
+                          se li cambi, riprovali dal vero); previsioni.js contiene le carte "Cosa succede se…"
 moduli/
   _modello/index.html     dispensa vuota da copiare (NON compare nella home)
   NN-nome/index.html      una dispensa per modulo
@@ -97,7 +106,7 @@ echo "Ciao";
 </script>
 ```
 
-Linguaggi: `php`, `html`, `css`, `js`, `cpp`, `testo`. L'indentazione comune viene rimossa.
+Linguaggi: `php`, `html`, `css`, `js`, `cpp`, `yaml`, `testo`. L'indentazione comune viene rimossa.
 Dentro il blocco non si può scrivere `</script>`: in quel caso usare
 `<pre class="codice"><code class="lang-php">...</code></pre>` con `&lt;` e `&amp;`.
 

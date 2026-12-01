@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KNN passo passo · TPSIT 5° anno</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="knn.css">
+  <script src="../../assets/js/tema.js"></script>
+  <script src="../../assets/js/codice.js" defer></script>
+  <script src="knn.js" defer></script>
+</head>
+<body data-radice="../../">
+
+  <header class="barra">
+    <a class="barra-home" href="../../index.html">← Home <span class="testo-lungo">del corso</span></a>
+    <span class="barra-titolo">KNN passo passo</span>
+    <button type="button" class="pulsante tema-interruttore" data-tema-interruttore>☾ Scuro</button>
+  </header>
+
+  <main class="contenitore knn">
+    <h1>KNN passo passo</h1>
+    <p class="sottotitolo">
+      Dato un Pokémon nuovo (HP e Attack) e un numero K, quali sono i K Pokémon più simili?
+      Segui la funzione <code>knn()</code> una riga alla volta.
+    </p>
+
+    <!-- ===================== INPUT ===================== -->
+    <form class="knn-input" id="input" autocomplete="off">
+      <fieldset>
+        <legend>Il Pokémon da confrontare <span class="tenue">($punto)</span></legend>
+        <label>HP <input type="number" id="in-hp" min="0" max="170" step="1" value="70" required></label>
+        <label>Attack <input type="number" id="in-attack" min="0" max="140" step="1" value="95" required></label>
+      </fieldset>
+      <fieldset>
+        <legend>Quanti vicini <span class="tenue">($k)</span></legend>
+        <label>K <input type="number" id="in-k" min="1" max="10" step="1" value="3" required></label>
+      </fieldset>
+      <p class="knn-suggerimento">Puoi anche <strong>cliccare sul grafico</strong> per spostare il punto.
+        Ogni modifica fa ripartire la funzione dall'inizio.</p>
+    </form>
+
+    <!-- ===================== CONTROLLI ===================== -->
+    <div class="knn-controlli" role="toolbar" aria-label="Controlli dell'esecuzione">
+      <button type="button" class="pulsante" id="btn-inizio" title="Ricomincia (Home)">⏮ Ricomincia</button>
+      <button type="button" class="pulsante" id="btn-indietro" title="Passo precedente (←)">◀ Indietro</button>
+      <button type="button" class="pulsante pulsante-primario" id="btn-avanti" title="Passo successivo (→)">Avanti ▶</button>
+      <button type="button" class="pulsante" id="btn-iterazione" title="Salta al prossimo giro del ciclo">⏭ Prossimo Pokémon</button>
+      <button type="button" class="pulsante" id="btn-play">▶ Riproduci</button>
+      <label class="knn-velocita">Velocità
+        <select id="sel-velocita">
+          <option value="1800">lenta</option>
+          <option value="1000" selected>normale</option>
+          <option value="450">veloce</option>
+        </select>
+      </label>
+      <button type="button" class="pulsante" id="btn-fine" title="Vai all'ultimo passo (Fine)">Fine ⏭</button>
+      <span class="knn-progresso" id="progresso" aria-live="off"></span>
+    </div>
+
+    <p class="knn-spiegazione" id="spiegazione" aria-live="polite"></p>
+
+    <!-- ===================== GRAFICO + CODICE ===================== -->
+    <div class="knn-griglia">
+
+      <div class="knn-colonna">
+        <figure class="knn-grafico">
+          <svg id="grafico" viewBox="0 0 760 640" role="img"
+               aria-labelledby="grafico-titolo grafico-desc">
+            <title id="grafico-titolo">Piano HP × Attack con 10 Pokémon</title>
+            <desc id="grafico-desc">Asse orizzontale HP, asse verticale Attack. Il rombo è il Pokémon da confrontare.</desc>
+          </svg>
+          <figcaption>
+            <ul class="knn-legenda">
+              <li><span class="leg leg-punto" aria-hidden="true"></span> <code>$punto</code> (il rombo)</li>
+              <li><span class="leg leg-corrente" aria-hidden="true"></span> <code>$p</code>, il Pokémon del giro attuale</li>
+              <li><span class="leg leg-vicino" aria-hidden="true">1</span> uno dei K vicini (col numero in classifica)</li>
+            </ul>
+            Le due scale sono uguali (1 HP = 1 Attack): per questo il cerchio dei vicini è un cerchio vero.
+          </figcaption>
+        </figure>
+
+        <details class="knn-dati">
+          <summary>I 10 Pokémon (<code>$pokemon</code>, da <code>pokemon.csv</code>)</summary>
+          <div class="tabella">
+            <table>
+              <thead><tr><th>Chiave (nome)</th><th>Valore: il vettore [HP, Attack]</th></tr></thead>
+              <tbody id="tab-dati"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+
+      <div class="knn-colonna">
+        <h2 class="knn-titoletto">Il codice</h2>
+        <pre class="codice knn-codice" data-lingua="PHP"><code id="codice"></code></pre>
+        <p class="knn-doc">Documentazione di php.net (in inglese):
+          <a href="https://www.php.net/manual/en/function.array-slice.php" target="_blank" rel="noopener"><code>array_slice</code></a></p>
+
+        <h2 class="knn-titoletto">Le variabili</h2>
+        <div class="tabella knn-variabili">
+          <table>
+            <tbody id="tab-variabili"></tbody>
+          </table>
+        </div>
+
+        <h2 class="knn-titoletto"><code>$distanze</code> <span class="tenue" id="lista-stato"></span></h2>
+        <div class="tabella knn-lista">
+          <table>
+            <thead><tr><th>Chiave</th><th>"nome" →</th><th>"distanza" →</th><th><span class="solo-lettori">Stato</span></th></tr></thead>
+            <tbody id="tab-lista"></tbody>
+          </table>
+        </div>
+        <p class="knn-vuota" id="lista-vuota">La lista non esiste ancora.</p>
+
+        <div class="knn-risultato" id="risultato" hidden>
+          <h2 class="knn-titoletto">Il risultato: <code>return</code></h2>
+          <pre class="codice"><code id="risultato-codice"></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <aside class="box box-curiosita">
+      <p>
+        Le distanze nella tabella sono arrotondate a due decimali: PHP le tiene con tutte le cifre
+        (per esempio <code>sqrt(180)</code> vale <code>13.416407864998739</code>). Con HP e Attack non serve normalizzare, perché le due
+        caratteristiche hanno scale simili. Con caratteristiche molto diverse (per esempio HP e peso in kg)
+        una delle due "peserebbe" molto di più nella distanza.
+      </p>
+    </aside>
+  </main>
+</body>
+</html>

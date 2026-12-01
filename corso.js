@@ -95,10 +95,39 @@ window.CORSO = {
         { id: "s8", titolo: "8. Riepilogo ed esercizi" }
       ],
       stato: "pubblicato"
+    },
+    {
+      id: "06-docker",
+      numero: 6,
+      titolo: "Docker: un progetto, un'app",
+      descrizione: "Immagini, container, porte e volumi. Il primo progetto Docker Compose con PHP, MariaDB e phpMyAdmin, e il confronto con XAMPP.",
+      argomenti: ["Docker", "immagine", "container", "Docker Hub", "Docker vs. XAMPP", "compose.yaml", "ports", "volumes", "docker compose up", "down"],
+      percorso: "moduli/06-docker/index.html",
+      sezioni: [
+        { id: "s1", titolo: "1. \"Sul mio PC funziona\"" },
+        { id: "s2", titolo: "2. Immagini e container" },
+        { id: "s3", titolo: "3. Docker vs. XAMPP" },
+        { id: "s4", titolo: "4. Docker Desktop e il terminale" },
+        { id: "s5", titolo: "5. Il primo progetto: compose.yaml" },
+        { id: "s6", titolo: "6. Accendere, lavorare, spegnere" },
+        { id: "s7", titolo: "7. Un progetto, un'app compose" },
+        { id: "s8", titolo: "8. Quando qualcosa va storto" },
+        { id: "s9", titolo: "9. Riepilogo ed esercizi" }
+      ],
+      stato: "in preparazione"
     }
   ],
 
-  // strumenti interattivi condivisi tra i moduli (per ora nessuno:
-  // con l'elenco vuoto la sezione non compare nella home)
-  strumenti: []
+  // strumenti interattivi condivisi tra i moduli
+  // (con l'elenco vuoto la sezione non compare nella home)
+  strumenti: [
+    {
+      id: "http-a-mano",
+      titolo: "Parlare HTTP a mano",
+      descrizione: "Due terminali simulati: apri la connessione con nc o curl.exe, scrivi tu GET e POST e guarda cosa risponde il server di PHP. Con sfide e carte «Cosa succede se…».",
+      argomenti: ["HTTP", "netcat", "curl.exe", "php -S", "GET", "POST", "Content-Length", "codici di stato"],
+      percorso: "strumenti/http-a-mano/index.html",
+      stato: "pubblicato"
+    }
+  ]
 };
