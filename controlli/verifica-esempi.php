@@ -175,7 +175,7 @@ $mostra = in_array('--mostra', $argomenti, true);
 $riempi = in_array('--riempi', $argomenti, true);
 $file = array_values(array_filter($argomenti, fn($a) => !str_starts_with($a, '--')));
 if (!$file) {
-    $file = glob(__DIR__ . '/../moduli/[0-9]*/index.html');
+    $file = array_merge(glob(__DIR__ . '/../moduli/[0-9]*/index.html'), glob(__DIR__ . '/../moduli/E[0-9]*/index.html'));
 }
 
 $errori = 0;

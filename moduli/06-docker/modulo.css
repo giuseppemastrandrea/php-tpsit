@@ -18,3 +18,15 @@
 .schema .schema-freccia-html { stroke: var(--accento); stroke-width: 3; fill: none; }
 .schema .schema-punta { fill: var(--testo); }
 .schema .schema-punta-html { fill: var(--accento); }
+
+/* passi da seguire in Docker Desktop, ognuno con il suo controllo */
+.passi li { margin-bottom: 0.6em; }
+.passi .controllo {
+  margin: 0.35em 0 0;
+  padding: 0.3em 0.7em;
+  border-left: 3px solid var(--ok);
+  background: var(--ok-tenue);
+  border-radius: 0 6px 6px 0;
+  font-size: 0.95em;
+}
+.passi .controllo::before { content: "✓ "; font-weight: 700; color: var(--ok); }

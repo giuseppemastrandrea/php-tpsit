@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KNN: chi ti somiglia di più? · TPSIT 5° anno</title>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/dispensa.css">
+  <link rel="stylesheet" href="modulo.css">
+  <script src="../../assets/js/tema.js"></script>
+  <script src="../../corso.js" defer></script>
+  <script src="../../assets/js/corso-ui.js" defer></script>
+  <script src="../../assets/js/dispensa.js" defer></script>
+  <script src="../../assets/js/codice.js" defer></script>
+</head>
+<body data-radice="../../" data-modulo="E1-knn">
+
+  <header class="barra">
+    <button type="button" class="pulsante indice-apri" aria-controls="indice" aria-expanded="false">☰ Indice</button>
+    <a class="barra-home" href="../../index.html">← Home <span class="testo-lungo">del corso</span></a>
+    <span class="barra-titolo">KNN: chi ti somiglia di più?</span>
+    <button type="button" class="pulsante tema-interruttore" data-tema-interruttore>☾ Scuro</button>
+  </header>
+
+  <div class="dispensa">
+    <nav class="dispensa-indice" id="indice" aria-label="Indice della dispensa">
+      <p class="indice-titolo">Indice</p>
+      <ol data-indice></ol>
+    </nav>
+
+    <main class="dispensa-contenuto">
+      <header class="dispensa-intestazione">
+        <p class="scheda-numero">Modulo extra E1</p>
+        <h1>KNN: chi ti somiglia di più?</h1>
+        <p class="sottotitolo">Dalla distanza su una retta alla distanza euclidea in N dimensioni, fino all'algoritmo dei K vicini.</p>
+      </header>
+
+      <!-- ===================== 1 ===================== -->
+      <section>
+        <h2 id="s1">1. Chi è più simile?</h2>
+
+        <blockquote class="traccia">
+          <p>Nel Pokédex arriva un Pokémon nuovo: ha <strong>HP 70</strong> e <strong>Attack 95</strong>.
+            Tra i Pokémon che conosci, quali gli <strong>somigliano di più</strong>?</p>
+        </blockquote>
+
+        <p>
+          A occhio è facile dire che Snorlax e Magikarp sono molto diversi. Ma un programma non ha occhi:
+          per confrontare due Pokémon gli serve un <strong>numero</strong>. Più il numero è piccolo,
+          più i due Pokémon si somigliano.
+        </p>
+        <p>
+          Questo numero è la <strong>distanza</strong>. L'idea è semplice: ogni Pokémon diventa un
+          <strong>punto</strong>, le sue caratteristiche (HP, Attack, Defense…) sono le
+          <strong>coordinate</strong>. Due Pokémon simili sono due punti vicini.
+        </p>
+
+        <p>Usiamo tre Pokémon di <code>pokemon.csv</code>:</p>
+        <div class="tabella">
+          <table>
+            <thead><tr><th>Pokémon</th><th>HP</th><th>Attack</th><th>Defense</th></tr></thead>
+            <tbody>
+              <tr><td>Squirtle</td><td class="num">44</td><td class="num">48</td><td class="num">65</td></tr>
+              <tr><td>Caterpie</td><td class="num">45</td><td class="num">30</td><td class="num">35</td></tr>
+              <tr><td>Pidgey</td><td class="num">40</td><td class="num">45</td><td class="num">40</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Domanda: <strong>quali due si somigliano di più?</strong> La risposta, vedrai, dipende da quante caratteristiche guardi.</p>
+      </section>
+
+      <!-- ===================== 2 ===================== -->
+      <section>
+        <h2 id="s2">2. Una dimensione: la distanza su una retta</h2>
+
+        <p>Partiamo da una sola caratteristica, gli <strong>HP</strong>. Ogni Pokémon è un punto su una retta.</p>
+
+        <figure class="figura">
+          <svg class="grafico" viewBox="0 0 760 200" role="img" aria-labelledby="f1-titolo f1-desc">
+            <title id="f1-titolo">I tre Pokémon sulla retta degli HP</title>
+            <desc id="f1-desc">Pidgey a 40, Squirtle a 44, Caterpie a 45. Tra Squirtle e Caterpie c'è 1, tra Pidgey e Squirtle 4.</desc>
+            <line class="g-asse" x1="30" y1="95" x2="730" y2="95"/>
+            <g class="g-tacche">
+              <line x1="40" y1="89" x2="40" y2="101"/><text x="40" y="122">35</text>
+              <line x1="265" y1="89" x2="265" y2="101"/><text x="265" y="122">40</text>
+              <line x1="490" y1="89" x2="490" y2="101"/><text x="490" y="122">45</text>
+              <line x1="715" y1="89" x2="715" y2="101"/><text x="715" y="122">50</text>
+            </g>
+            <text class="g-nome-asse" x="730" y="150" text-anchor="end">HP →</text>
+            <!-- distanze -->
+            <path class="g-misura" d="M265,70 V60 H445 V70"/>
+            <text class="g-valore" x="355" y="50" text-anchor="middle">|44 − 40| = 4</text>
+            <path class="g-misura" d="M445,135 V145 H490 V135"/>
+            <text class="g-valore" x="467" y="168" text-anchor="middle">|45 − 44| = 1</text>
+            <!-- punti -->
+            <circle class="g-punto" cx="265" cy="95" r="8"/><text class="g-etichetta" x="255" y="80" text-anchor="end">Pidgey</text>
+            <circle class="g-punto" cx="445" cy="95" r="8"/><text class="g-etichetta" x="440" y="80" text-anchor="end">Squirtle</text>
+            <circle class="g-punto" cx="490" cy="95" r="8"/><text class="g-etichetta" x="498" y="80">Caterpie</text>
+          </svg>
+          <figcaption>Su una retta la distanza è la differenza, presa sempre positiva (valore assoluto).</figcaption>
+        </figure>
+
+        <p class="formula">d = |a − b|</p>
+
+        <div class="tabella">
+          <table>
+            <thead><tr><th>Coppia</th><th>Conto</th><th>Distanza</th></tr></thead>
+            <tbody>
+              <tr><td>Squirtle – Caterpie</td><td>|44 − 45|</td><td class="num"><strong>1</strong> ← la più piccola</td></tr>
+              <tr><td>Squirtle – Pidgey</td><td>|44 − 40|</td><td class="num">4</td></tr>
+              <tr><td>Caterpie – Pidgey</td><td>|45 − 40|</td><td class="num">5</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Con i soli HP, la coppia più simile è <strong>Squirtle – Caterpie</strong>.</p>
+
+        <aside class="box box-attenzione">
+          <p>Il valore assoluto serve perché la distanza da Squirtle a Pidgey è la stessa che da Pidgey a
+            Squirtle: 44 − 40 = 4, ma 40 − 44 = −4. Una distanza <strong>non è mai negativa</strong>.</p>
+        </aside>
+      </section>
+
+      <!-- ===================== 3 ===================== -->
+      <section>
+        <h2 id="s3">3. Due dimensioni: Pitagora</h2>
+
+        <p>
+          Aggiungiamo l'<strong>Attack</strong>. Ora ogni Pokémon è un punto su un piano: HP in orizzontale,
+          Attack in verticale. Squirtle è il punto (44, 48), Pidgey il punto (40, 45).
+        </p>
+        <p>
+          Per andare da Pidgey a Squirtle ti sposti di 4 in orizzontale e di 3 in verticale.
+          Le due differenze sono i <strong>cateti</strong> di un triangolo rettangolo; la distanza in linea
+          d'aria è l'<strong>ipotenusa</strong>. È il teorema di Pitagora.
+        </p>
+
+        <figure class="figura">
+          <svg class="grafico grafico-piano" viewBox="0 0 520 420" role="img" aria-labelledby="f2-titolo f2-desc">
+            <title id="f2-titolo">Squirtle e Pidgey sul piano HP × Attack</title>
+            <desc id="f2-desc">Pidgey in (40, 45), Squirtle in (44, 48). Il cateto orizzontale vale 4, quello verticale 3, l'ipotenusa 5.</desc>
+            <!-- griglia: 1 unità = 50 px; HP da 38 a 46, Attack da 43 a 50 -->
+            <g class="g-griglia">
+              <line x1="60" y1="20" x2="60" y2="370"/><line x1="110" y1="20" x2="110" y2="370"/>
+              <line x1="160" y1="20" x2="160" y2="370"/><line x1="210" y1="20" x2="210" y2="370"/>
+              <line x1="260" y1="20" x2="260" y2="370"/><line x1="310" y1="20" x2="310" y2="370"/>
+              <line x1="360" y1="20" x2="360" y2="370"/><line x1="410" y1="20" x2="410" y2="370"/>
+              <line x1="460" y1="20" x2="460" y2="370"/>
+              <line x1="60" y1="20" x2="460" y2="20"/><line x1="60" y1="70" x2="460" y2="70"/>
+              <line x1="60" y1="120" x2="460" y2="120"/><line x1="60" y1="170" x2="460" y2="170"/>
+              <line x1="60" y1="220" x2="460" y2="220"/><line x1="60" y1="270" x2="460" y2="270"/>
+              <line x1="60" y1="320" x2="460" y2="320"/><line x1="60" y1="370" x2="460" y2="370"/>
+            </g>
+            <g class="g-tacche">
+              <text x="60" y="392">38</text><text x="160" y="392">40</text><text x="260" y="392">42</text>
+              <text x="360" y="392">44</text><text x="460" y="392">46</text>
+              <text x="48" y="375" text-anchor="end">43</text><text x="48" y="275" text-anchor="end">45</text>
+              <text x="48" y="175" text-anchor="end">47</text><text x="48" y="75" text-anchor="end">49</text>
+            </g>
+            <text class="g-nome-asse" x="460" y="414" text-anchor="end">HP →</text>
+            <text class="g-nome-asse" x="14" y="20" text-anchor="end" transform="rotate(-90 14 20)">Attack ↑</text>
+            <!-- triangolo: Pidgey (40,45) = (160,270); Squirtle (44,48) = (360,120); angolo retto (44,45) = (360,270) -->
+            <path class="g-cateto" d="M160,270 H360 V120"/>
+            <path class="g-angolo" d="M340,270 V250 H360"/>
+            <line class="g-ipotenusa" x1="160" y1="270" x2="360" y2="120"/>
+            <text class="g-valore" x="260" y="296" text-anchor="middle">44 − 40 = 4</text>
+            <text class="g-valore" x="372" y="200">48 − 45 = 3</text>
+            <text class="g-valore g-valore-d" x="250" y="178" text-anchor="end">d = 5</text>
+            <circle class="g-punto" cx="160" cy="270" r="9"/><text class="g-etichetta" x="150" y="300" text-anchor="end">Pidgey (40, 45)</text>
+            <circle class="g-punto" cx="360" cy="120" r="9"/><text class="g-etichetta" x="350" y="102" text-anchor="end">Squirtle (44, 48)</text>
+          </svg>
+          <figcaption>I due cateti sono le differenze sui due assi; la distanza è l'ipotenusa: √(4² + 3²) = √25 = 5.
+            Le due scale sono uguali, altrimenti il triangolo sarebbe deformato.</figcaption>
+        </figure>
+
+        <p class="formula">d = √( (x<sub>1</sub> − x<sub>2</sub>)² + (y<sub>1</sub> − y<sub>2</sub>)² )</p>
+
+        <p>Il quadrato fa sparire il segno: per questo qui non serve più il valore assoluto.</p>
+
+        <div class="tabella">
+          <table>
+            <thead><tr><th>Coppia</th><th>Conto</th><th>Distanza</th></tr></thead>
+            <tbody>
+              <tr><td>Squirtle – Caterpie</td><td>√(1² + 18²) = √325</td><td class="num">≈ 18.03</td></tr>
+              <tr><td>Squirtle – Pidgey</td><td>√(4² + 3²) = √25</td><td class="num"><strong>5</strong> ← la più piccola</td></tr>
+              <tr><td>Caterpie – Pidgey</td><td>√(5² + 15²) = √250</td><td class="num">≈ 15.81</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Con HP e Attack la coppia più simile cambia: ora è <strong>Squirtle – Pidgey</strong>.
+          Squirtle e Caterpie hanno quasi gli stessi HP, ma 18 punti di Attack di differenza li allontanano.
+        </p>
+      </section>
+
+      <!-- ===================== 4 ===================== -->
+      <section>
+        <h2 id="s4">4. Tre dimensioni e oltre: la distanza euclidea</h2>
+
+        <p>
+          Aggiungiamo la <strong>Defense</strong>. I punti adesso stanno nello spazio, come in una stanza:
+          larghezza, profondità, altezza. Pitagora si applica due volte, ma il risultato è la stessa formula
+          con un quadrato in più sotto la radice.
+        </p>
+
+        <p class="formula">d = √( (x<sub>1</sub> − x<sub>2</sub>)² + (y<sub>1</sub> − y<sub>2</sub>)² + (z<sub>1</sub> − z<sub>2</sub>)² )</p>
+
+        <div class="tabella">
+          <table>
+            <thead><tr><th>Coppia</th><th>Conto</th><th>Distanza</th></tr></thead>
+            <tbody>
+              <tr><td>Squirtle – Caterpie</td><td>√(1² + 18² + 30²) = √1225</td><td class="num">35</td></tr>
+              <tr><td>Squirtle – Pidgey</td><td>√(4² + 3² + 25²) = √650</td><td class="num">≈ 25.50</td></tr>
+              <tr><td>Caterpie – Pidgey</td><td>√(5² + 15² + 5²) = √275</td><td class="num"><strong>≈ 16.58</strong> ← la più piccola</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Terzo asse, terza risposta: ora la coppia più simile è <strong>Caterpie – Pidgey</strong>.</p>
+
+        <aside class="box box-regola">
+          <p><strong>Quali caratteristiche scegli decide chi è simile a chi.</strong> La distanza non è "vera" in assoluto: misura la somiglianza rispetto agli assi che hai deciso di guardare.</p>
+        </aside>
+
+        <h3 id="s4-1">4.1 N dimensioni: i vettori</h3>
+        <p>
+          Lo spazio a 4, 5 o 6 dimensioni non si riesce a disegnare, ma il conto non cambia: per ogni
+          caratteristica fai la differenza, la elevi al quadrato, sommi tutto e fai la radice.
+          Un Pokémon descritto da N numeri è un <strong>vettore</strong>; in PHP è un array con chiavi
+          da 0 a N − 1:
+        </p>
+        <p class="formula formula-piccola">Squirtle = [0 → 44, 1 → 48, 2 → 65] &nbsp;&nbsp; Pidgey = [0 → 40, 1 → 45, 2 → 40]</p>
+        <p>La formula generale, con i vettori <var>a</var> e <var>b</var>, è la <strong>distanza euclidea</strong>:</p>
+        <p class="formula">d(a, b) = √( (a<sub>0</sub> − b<sub>0</sub>)² + (a<sub>1</sub> − b<sub>1</sub>)² + … + (a<sub>N−1</sub> − b<sub>N−1</sub>)² )</p>
+        <p>
+          Gli indici partono da 0 come le chiavi dell'array. L'unica regola: i due vettori devono avere le
+          caratteristiche <strong>nello stesso ordine</strong> (la chiave 0 è sempre HP, la 1 sempre Attack…).
+        </p>
+
+        <aside class="box box-curiosita">
+          <p>Si chiama "euclidea" perché è la distanza della geometria di Euclide, quella del righello.
+            Non è l'unica: per esempio la distanza <em>Manhattan</em> somma le differenze senza fare quadrati né
+            radice, come un taxi che deve seguire le strade a griglia di New York.</p>
+        </aside>
+      </section>
+
+      <!-- ===================== 5 ===================== -->
+      <section>
+        <h2 id="s5">5. La distanza in PHP</h2>
+
+        <p>Con due dimensioni bastano due funzioni di libreria: <code>pow()</code> per il quadrato e <code>sqrt()</code> per la radice.</p>
+
+        <script type="text/plain" data-php="distanza.php" data-url="http://localhost/tpsit/distanza.php">
+          <?php
+          $squirtle = [44, 48];   // [HP, Attack]
+          $pidgey = [40, 45];
+
+          $d = sqrt(pow($squirtle[0] - $pidgey[0], 2) + pow($squirtle[1] - $pidgey[1], 2));
+
+          echo "<p>Distanza tra Squirtle e Pidgey: $d</p>\n";
+        </script>
+        <script type="text/plain" data-html>
+          <p>Distanza tra Squirtle e Pidgey: 5</p>
+        </script>
+
+        <p>
+          Con N dimensioni scrivere a mano tutti i <code>pow()</code> non si può: serve un ciclo che scorre le
+          chiavi da 0 a N − 1 e accumula la somma dei quadrati. È esattamente quello che fa la funzione
+          <code>distanceNDimension()</code> che hai già scritto: prende due vettori e restituisce la loro distanza.
+        </p>
+
+        <script type="text/plain" data-codice="php">
+          <?php
+          // tre dimensioni: [HP, Attack, Defense]
+          $d = distanceNDimension([44, 48, 65], [40, 45, 40]);   // √650 ≈ 25.50
+        </script>
+
+        <aside class="box box-server">
+          <p>Tutti i conti avvengono sul server: il browser riceve solo il risultato già scritto nell'HTML.
+            Con 800 Pokémon il server fa 800 distanze in un istante; al browser arriva una tabella.</p>
+        </aside>
+      </section>
+
+      <!-- ===================== 6 ===================== -->
+      <section>
+        <h2 id="s6">6. KNN: i K vicini più vicini</h2>
+
+        <p>
+          Ora abbiamo tutto per rispondere alla traccia. L'algoritmo si chiama <strong>KNN</strong>,
+          <em>K-Nearest Neighbors</em>: "i K vicini più vicini". Dato un punto nuovo e un numero K:
+        </p>
+        <ol>
+          <li>crea una lista vuota;</li>
+          <li>per <strong>ogni</strong> Pokémon del dataset calcola la distanza dal punto nuovo e aggiungi alla lista la coppia <strong>nome → distanza</strong>;</li>
+          <li><strong>ordina</strong> la lista dalla distanza più piccola alla più grande;</li>
+          <li>prendi i primi <strong>K</strong> elementi: sono i vicini.</li>
+        </ol>
+
+        <p>In PHP, con il dataset <code>$pokemon</code> già caricato (nome → vettore):</p>
+
+        <script type="text/plain" data-codice="php">
+          <?php
+          function knn($punto, $k) {
+              global $pokemon;                     // il dataset
+              $distanze = [];                      // lista vuota
+              foreach ($pokemon as $nome => $p) {
+                  $d = distanceNDimension($punto, $p);
+                  $distanze[] = ["nome" => $nome, "distanza" => $d];
+              }
+              $distanze = ordinaPerDistanza($distanze); // da scrivere
+              return array_slice($distanze, 0, $k); // i primi $k
+          }
+        </script>
+
+        <p>
+          <code>array_slice($distanze, 0, $k)</code> restituisce un pezzo dell'array: parte dalla posizione 0
+          e prende <code>$k</code> elementi (<a href="https://www.php.net/manual/en/function.array-slice.php">documentazione</a>).
+        </p>
+
+        <aside class="box box-prova">
+          <p>Apri lo strumento <a href="../../strumenti/knn-passo-passo/index.html">KNN passo passo</a>:
+            segui la funzione una riga alla volta su 10 Pokémon, guarda la lista che cresce, si ordina e si taglia.
+            Cambia il punto (anche cliccando sul grafico) e il valore di K.</p>
+        </aside>
+
+        <p>Con il punto della traccia, (70, 95), e i 10 Pokémon dello strumento, la lista ordinata è:</p>
+        <div class="tabella">
+          <table>
+            <thead><tr><th>Chiave</th><th>"nome" →</th><th>"distanza" →</th></tr></thead>
+            <tbody>
+              <tr><td>0</td><td>Geodude</td><td class="num">33.54</td></tr>
+              <tr><td>1</td><td>Gyarados</td><td class="num">39.05</td></tr>
+              <tr><td>2</td><td>Machamp</td><td class="num">40.31</td></tr>
+              <tr><td>3</td><td>Pikachu</td><td class="num">53.15</td></tr>
+              <tr><td>4</td><td>Squirtle</td><td class="num">53.71</td></tr>
+              <tr><td>5</td><td>Pidgey</td><td class="num">58.31</td></tr>
+              <tr><td>6</td><td>Jigglypuff</td><td class="num">67.27</td></tr>
+              <tr><td>7</td><td>Caterpie</td><td class="num">69.64</td></tr>
+              <tr><td>8</td><td>Snorlax</td><td class="num">91.24</td></tr>
+              <tr><td>9</td><td>Magikarp</td><td class="num">98.62</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===================== 7 ===================== -->
+      <section>
+        <h2 id="s7">7. Quanto vale K?</h2>
+
+        <p>K lo decidi tu, e cambia la risposta:</p>
+        <div class="tabella">
+          <table>
+            <thead><tr><th>K</th><th>Vicini di (70, 95)</th><th>Che cosa succede</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Geodude</td><td>un solo vicino: basta un Pokémon "strano" per sbagliare</td></tr>
+              <tr><td>3</td><td>Geodude, Gyarados, Machamp</td><td>due su tre sono Pokémon forti in attacco con molti HP</td></tr>
+              <tr><td>10</td><td>tutti</td><td>"vicino" non vuol dire più niente: è tutto il dataset</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          Un K piccolo segue troppo il singolo vicino; un K grande mescola Pokémon che non c'entrano.
+          Non esiste un K giusto per sempre: si prova, si confronta, si sceglie.
+        </p>
+
+        <h3 id="s7-1">7.1 Dai vicini alla decisione</h3>
+        <p>
+          Trovati i vicini, puoi usarli per <strong>decidere</strong> qualcosa sul Pokémon nuovo: per esempio
+          se è leggendario oppure no. Ogni vicino "vota" con la sua etichetta e vince la maggioranza.
+          Questo si chiama <strong>classificazione</strong>, ed è il prossimo passo.
+        </p>
+        <aside class="box box-attenzione">
+          <p>Se i vicini votano, scegli un K <strong>dispari</strong> (3, 5, 7…) quando le etichette sono due:
+            con K = 4 si rischia un 2 a 2.</p>
+        </aside>
+      </section>
+
+      <!-- ===================== 8 ===================== -->
+      <section>
+        <h2 id="s8">8. Attenzione alle scale</h2>
+
+        <p>
+          HP, Attack e Defense hanno valori simili (decine, al massimo poco più di 200). Ma in
+          <code>pokemon.csv</code> c'è anche <strong>Total</strong>, la somma di tutte le statistiche: va da 180 a 780.
+          Prova a usare HP e Total:
+        </p>
+        <div class="tabella">
+          <table>
+            <thead><tr><th>Coppia</th><th>Differenza HP</th><th>Differenza Total</th><th>Distanza</th></tr></thead>
+            <tbody>
+              <tr><td>Squirtle – Caterpie</td><td class="num">1</td><td class="num">119</td><td class="num">≈ 119.00</td></tr>
+              <tr><td>Squirtle – Pidgey</td><td class="num">4</td><td class="num">63</td><td class="num">≈ 63.13</td></tr>
+              <tr><td>Caterpie – Pidgey</td><td class="num">5</td><td class="num">56</td><td class="num">≈ 56.22</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          La distanza è quasi uguale alla sola differenza di Total: gli HP non contano quasi più niente.
+          La caratteristica con i numeri più grandi <strong>schiaccia</strong> le altre.
+        </p>
+        <p>
+          La soluzione è <strong>normalizzare</strong>: portare ogni caratteristica sulla stessa scala, per esempio
+          tra 0 e 1, con (valore − minimo) / (massimo − minimo). La vedremo più avanti; per ora ricorda di
+          confrontare caratteristiche con scale simili.
+        </p>
+      </section>
+
+      <!-- ===================== 9 ===================== -->
+      <section>
+        <h2 id="s9">9. Riepilogo ed esercizi</h2>
+
+        <ul>
+          <li>Per confrontare due oggetti, ognuno diventa un <strong>punto</strong> (un vettore di numeri) e la somiglianza diventa una <strong>distanza</strong>.</li>
+          <li>Su una retta: |a − b|. Sul piano: Pitagora. In N dimensioni: la <strong>distanza euclidea</strong>, √ della somma dei quadrati delle differenze.</li>
+          <li>Gli assi che scegli cambiano chi è simile a chi.</li>
+          <li><strong>KNN</strong>: calcola la distanza da tutti, ordina, prendi i primi K.</li>
+          <li>K piccolo segue il singolo vicino, K grande mescola tutto. Con scale diverse, prima si normalizza.</li>
+        </ul>
+
+        <aside class="box box-curiosita">
+          <p>Nel mondo del lavoro il KNN si usa di solito in Python, con le librerie <strong>pandas</strong>
+            (per leggere il CSV) e <strong>scikit-learn</strong> (che ha il KNN già pronto). Il ragionamento è lo
+            stesso che hai fatto qui: distanze, ordinamento, i primi K.</p>
+        </aside>
+
+        <aside class="box box-prova-tu">
+          <ol>
+            <li>Calcola a mano la distanza tra Bulbasaur (HP 45, Attack 49) e Charmander (HP 39, Attack 52).</li>
+            <li>Rifai il conto con tre dimensioni, aggiungendo la Defense (Bulbasaur 49, Charmander 43). La distanza cresce o diminuisce? Può diminuire?</li>
+            <li>Scrivi uno script PHP che stampi in una tabella HTML la distanza di Squirtle da Caterpie e da Pidgey, usando <code>distanceNDimension()</code> con tre dimensioni.</li>
+            <li>Nello strumento KNN passo passo trova un punto per cui con K = 1 il vicino è Snorlax e con K = 3 compare anche Jigglypuff.</li>
+            <li>Trova nello strumento un punto in cui due Pokémon hanno la stessa distanza. Chi viene prima nella lista ordinata?</li>
+          </ol>
+        </aside>
+      </section>
+
+      <nav class="nav-moduli" data-navigazione-moduli aria-label="Altri moduli"></nav>
+    </main>
+  </div>
+
+</body>
+</html>

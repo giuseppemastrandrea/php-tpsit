@@ -6,6 +6,7 @@
    Campi di ogni voce:
      id          nome della cartella (per i moduli: "NN-nome")
      numero      solo per i moduli: ordine di presentazione
+                 (nei moduli extra diventa E1, E2…)
      titolo      titolo mostrato nella scheda
      descrizione una o due frasi
      argomenti   elenco di parole chiave
@@ -101,20 +102,45 @@ window.CORSO = {
       numero: 6,
       titolo: "Docker: un progetto, un'app",
       descrizione: "Immagini, container, porte e volumi. Il primo progetto Docker Compose con PHP, MariaDB e phpMyAdmin, e il confronto con XAMPP.",
-      argomenti: ["Docker", "immagine", "container", "Docker Hub", "Docker vs. XAMPP", "compose.yaml", "ports", "volumes", "docker compose up", "down"],
+      argomenti: ["Docker", "immagine", "container", "Docker Hub", "Docker vs. XAMPP", "Docker Desktop", "compose.yaml", "ports", "volumes", "docker compose up", "down"],
       percorso: "moduli/06-docker/index.html",
       sezioni: [
         { id: "s1", titolo: "1. \"Sul mio PC funziona\"" },
         { id: "s2", titolo: "2. Immagini e container" },
         { id: "s3", titolo: "3. Docker vs. XAMPP" },
         { id: "s4", titolo: "4. Docker Desktop e il terminale" },
-        { id: "s5", titolo: "5. Il primo progetto: compose.yaml" },
-        { id: "s6", titolo: "6. Accendere, lavorare, spegnere" },
-        { id: "s7", titolo: "7. Un progetto, un'app compose" },
-        { id: "s8", titolo: "8. Quando qualcosa va storto" },
-        { id: "s9", titolo: "9. Riepilogo ed esercizi" }
+        { id: "s5", titolo: "5. Il primo container, con Docker Desktop" },
+        { id: "s6", titolo: "6. Il primo progetto: compose.yaml" },
+        { id: "s7", titolo: "7. Accendere, lavorare, spegnere" },
+        { id: "s8", titolo: "8. Un progetto, un'app compose" },
+        { id: "s9", titolo: "9. Quando qualcosa va storto" },
+        { id: "s10", titolo: "10. Riepilogo ed esercizi" }
       ],
       stato: "in preparazione"
+    }
+  ],
+
+  // moduli extra (E1, E2…): percorsi a parte, fuori dalla sequenza principale
+  extra: [
+    {
+      id: "E1-knn",
+      numero: 1,
+      titolo: "KNN: chi ti somiglia di più?",
+      descrizione: "Dalla distanza su una retta alla distanza euclidea in N dimensioni, con i Pokémon di pokemon.csv. Poi l'algoritmo dei K vicini.",
+      argomenti: ["distanza euclidea", "Pitagora", "vettori", "KNN", "K", "scale e normalizzazione"],
+      percorso: "moduli/E1-knn/index.html",
+      sezioni: [
+        { id: "s1", titolo: "1. Chi è più simile?" },
+        { id: "s2", titolo: "2. Una dimensione: la distanza su una retta" },
+        { id: "s3", titolo: "3. Due dimensioni: Pitagora" },
+        { id: "s4", titolo: "4. Tre dimensioni e oltre: la distanza euclidea" },
+        { id: "s5", titolo: "5. La distanza in PHP" },
+        { id: "s6", titolo: "6. KNN: i K vicini più vicini" },
+        { id: "s7", titolo: "7. Quanto vale K?" },
+        { id: "s8", titolo: "8. Attenzione alle scale" },
+        { id: "s9", titolo: "9. Riepilogo ed esercizi" }
+      ],
+      stato: "pubblicato"
     }
   ],
 

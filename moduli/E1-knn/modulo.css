@@ -1,0 +1,41 @@
+/* ==========================================================================
+   modulo.css — stili specifici del modulo extra E1 (KNN)
+   Grafici SVG disegnati a mano e formule. I colori vengono dalle variabili
+   del tema, così si leggono sia in chiaro sia in scuro.
+   ========================================================================== */
+
+/* formule matematiche, in evidenza */
+.formula {
+  margin: 1rem 0 1.25rem;
+  padding: 0.7rem 1rem;
+  text-align: center;
+  font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+  font-size: 1.3rem;
+  background: var(--sfondo-alt);
+  border-radius: var(--raggio);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.formula-piccola { font-size: 1.05rem; font-family: var(--font-codice); }
+.formula sub { font-size: 0.65em; }
+
+.tabella td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* grafici */
+.figura .grafico { display: block; width: 100%; height: auto; max-width: 760px; margin: 0 auto; font-family: var(--font-testo); }
+.figura .grafico-piano { max-width: 420px; }
+.grafico text { fill: var(--testo); font-size: 15px; }
+.g-asse { stroke: var(--testo-tenue); stroke-width: 2; }
+.g-griglia line { stroke: var(--bordo); stroke-width: 1; }
+.g-tacche line { stroke: var(--testo-tenue); stroke-width: 2; }
+.g-tacche text { fill: var(--testo-tenue); font-size: 14px; text-anchor: middle; }
+.g-tacche text[text-anchor="end"] { text-anchor: end; }
+.grafico .g-nome-asse { font-weight: 700; }
+.g-punto { fill: var(--accento); stroke: var(--superficie); stroke-width: 2; }
+.grafico .g-etichetta { font-weight: 700; }
+.g-misura { fill: none; stroke: var(--avviso); stroke-width: 2; }
+.g-cateto { fill: none; stroke: var(--avviso); stroke-width: 3; stroke-dasharray: 8 6; }
+.g-angolo { fill: none; stroke: var(--avviso); stroke-width: 1.5; }
+.g-ipotenusa { stroke: var(--ok); stroke-width: 4; }
+.grafico .g-valore { font-family: var(--font-codice); font-weight: 700; fill: var(--avviso); }
+.grafico .g-valore-d { fill: var(--ok); font-size: 17px; }

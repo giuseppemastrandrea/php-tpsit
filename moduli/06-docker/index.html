@@ -234,7 +234,7 @@
 
         <p><strong>Docker Desktop</strong> è il programma che fa girare i container sul tuo PC. Aprilo dal menu Start e aspetta che il motore sia acceso: l'icona con la balena compare vicino all'orologio di Windows, e la finestra dice che il motore (<em>engine</em>) è in funzione. Finché il motore è spento, nessun comando <code>docker</code> funziona.</p>
 
-        <p>Docker Desktop ha una finestra con l'elenco dei container e delle immagini, utile per dare un'occhiata. Ma i comandi si danno dal <strong>terminale</strong>: <strong>PowerShell</strong> oppure il terminale di Visual Studio Code (menu <strong>Terminale → Nuovo terminale</strong>). Per controllare che tutto sia a posto:</p>
+        <p>Docker Desktop ha una finestra con l'elenco dei container e delle immagini: nella prossima sezione la userai per accendere il primo container con i clic. Per i progetti veri, però, i comandi si danno dal <strong>terminale</strong>: <strong>PowerShell</strong> oppure il terminale di Visual Studio Code (menu <strong>Terminale → Nuovo terminale</strong>). Per controllare che tutto sia a posto:</p>
 
         <script type="text/plain" data-codice="testo">
           docker --version
@@ -250,12 +250,90 @@
       </section>
 
       <!-- ================================================================
-           5. IL PRIMO PROGETTO
+           5. IL PRIMO CONTAINER, CON DOCKER DESKTOP
+           DA VERIFICARE sulla versione di Docker Desktop del laboratorio:
+           nomi dei pulsanti (Pull, Run, Optional settings) e scheda mostrata dopo Run
            ================================================================ -->
       <section>
-        <h2 id="s5">5. Il primo progetto: compose.yaml</h2>
+        <h2 id="s5">5. Il primo container, con Docker Desktop</h2>
 
-        <h3 id="s5-1">5.1 La cartella del progetto</h3>
+        <p>Prima di scrivere file di configurazione, accendi un container <strong>con i clic</strong>, dalla finestra di Docker Desktop. Ti serve una cartella <code>mio-sito</code> sul Desktop con dentro un file <code>index.php</code> di prova:</p>
+
+        <script type="text/plain" data-codice="php">
+          <?php
+          echo "<h1>Ciao da Docker!</h1>";
+          echo "<p>Mi ha preparato PHP " . PHP_VERSION . "</p>";
+        </script>
+
+        <p>La costante <code>PHP_VERSION</code> contiene la versione di PHP che sta eseguendo lo script: ti servirà per controllare che a rispondere sia davvero il PHP del container.</p>
+
+        <h3 id="s5-1">5.1 Scaricare l'immagine</h3>
+        <ol class="passi">
+          <li>In Docker Desktop clicca sulla barra di ricerca in alto (oppure premi <kbd>Ctrl</kbd> + <kbd>K</kbd>) e scrivi <code>php:8.3-apache</code>.</li>
+          <li>Tra i risultati scegli l'immagine ufficiale, quella con l'etichetta <strong>Docker Official Image</strong>, e clicca <strong>Pull</strong>.
+            <p class="controllo">Controlla: la barra di avanzamento arriva in fondo e il pulsante <strong>Pull</strong> diventa <strong>Run</strong>.</p></li>
+        </ol>
+
+        <h3 id="s5-2">5.2 Accendere il container: porta e cartella</h3>
+        <ol class="passi">
+          <li>Clicca <strong>Run</strong>. Nella finestra che si apre, clicca la freccetta accanto a <strong>Optional settings</strong>.
+            <p class="controllo">Controlla: compaiono i campi <strong>Container name</strong>, <strong>Ports</strong> e <strong>Volumes</strong>.</p></li>
+          <li>In <strong>Container name</strong> scrivi <code>mio-sito</code>: è il nome con cui ritroverai il container.</li>
+          <li>In <strong>Ports</strong>, nel campo <strong>Host port</strong> accanto a <code>80/tcp</code>, scrivi <code>8080</code>.
+            Colleghi la porta 8080 del tuo PC alla porta 80 dell'Apache che sta dentro il container.
+            <p class="controllo">Controlla: a sinistra c'è <code>8080</code>, a destra <code>80/tcp</code>.</p></li>
+          <li>In <strong>Volumes</strong>, nel campo <strong>Host path</strong> clicca i tre puntini (…) e scegli la cartella <code>mio-sito</code> del Desktop.
+            Nel campo <strong>Container path</strong> scrivi esattamente <code>/var/www/html</code>, la DocumentRoot di Apache nel container.
+            <p class="controllo">Controlla: i due percorsi sono compilati. Poi clicca il pulsante blu <strong>Run</strong> in basso.</p></li>
+        </ol>
+
+        <aside class="box box-attenzione" data-titolo="⚠ Attenzione: la porta 8080 è di EasyPHP">
+          <p>Anche EasyPHP usa la porta 8080. Se è acceso, il container non parte (la porta è già occupata): spegni EasyPHP oppure scegli un'altra Host port, per esempio <code>8090</code>, e apri <code>http://localhost:8090</code>.</p>
+        </aside>
+
+        <h3 id="s5-3">5.3 Aprire, modificare, spegnere</h3>
+        <p>Dopo <strong>Run</strong>, il container compare nella scheda <strong>Containers</strong>.</p>
+        <ul>
+          <li><strong>Aprire il sito</strong>: nella colonna <strong>Port(s)</strong> clicca il collegamento <code>8080:80</code>. Il browser apre <code>http://localhost:8080</code> e mostra il tuo <code>index.php</code>.</li>
+          <li><strong>Modificare il codice</strong>: cambia <code>index.php</code> con l'editor, salva e ricarica la pagina. La modifica si vede subito, senza riavviare niente.</li>
+          <li><strong>Spegnere, riaccendere, eliminare</strong>: nella colonna <strong>Actions</strong> ci sono ■ <strong>Stop</strong> (spegne il server), ▶ <strong>Start</strong> (lo riaccende con le stesse impostazioni) e il cestino <strong>Delete</strong> (elimina il container).</li>
+        </ul>
+
+        <aside class="box box-server">
+          <p>Il file <code>index.php</code> sta sul <strong>tuo PC</strong>, nella cartella <code>mio-sito</code>; il volume la fa comparire dentro il container come <code>/var/www/html</code>. Per questo la modifica si vede subito, e per questo eliminare il container <strong>non cancella i tuoi file</strong>: si butta via solo il server.</p>
+        </aside>
+
+        <aside class="box box-prova">
+          <p>Elimina il container, poi rifallo da capo con <strong>Run</strong>: la pagina torna identica. Prova anche a lasciare vuota la <strong>Host port</strong>: riesci ad aprire il sito?</p>
+        </aside>
+
+        <h3 id="s5-4">5.4 Dai clic a un file</h3>
+        <p>Ogni campo che hai compilato ha un nome preciso. Eccoli, con la riga che scriveremo nel file <code>compose.yaml</code>:</p>
+        <div class="tabella">
+          <table>
+            <thead><tr><th>In Docker Desktop</th><th>Che cosa decide</th><th>In <code>compose.yaml</code></th></tr></thead>
+            <tbody>
+              <tr><td>l'immagine scaricata con <strong>Pull</strong></td><td>quale server, con quale versione</td><td><code>image: php:8.3-apache</code></td></tr>
+              <tr><td><strong>Ports</strong>: Host port 8080 → 80/tcp</td><td>da quale porta del PC si arriva ad Apache</td><td><code>ports: - "8080:80"</code></td></tr>
+              <tr><td><strong>Volumes</strong>: Host path → Container path</td><td>quale cartella del PC diventa la DocumentRoot</td><td><code>volumes: - ./src:/var/www/html</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          I clic funzionano, ma <strong>non restano scritti da nessuna parte</strong>. Il compagno a cui passi il progetto
+          deve rifarli uguali, e tu stesso devi ricordarli la prossima volta. Con tre container (web, database, phpMyAdmin)
+          i clic diventano tanti. La soluzione è scrivere le stesse scelte in un file che viaggia con il progetto:
+          <code>compose.yaml</code>.
+        </p>
+      </section>
+
+      <!-- ================================================================
+           6. IL PRIMO PROGETTO
+           ================================================================ -->
+      <section>
+        <h2 id="s6">6. Il primo progetto: compose.yaml</h2>
+
+        <h3 id="s6-1">6.1 La cartella del progetto</h3>
 
         <p>Crea nella tua cartella dei progetti (per esempio <code>Documenti\tpsit</code>) una cartella <code>primo-progetto</code>, e aprila con Visual Studio Code. Dentro servono solo due cose:</p>
 
@@ -268,7 +346,7 @@
 
         <p>Niente più <code>htdocs</code>: la cartella può stare dove vuoi. Sarà Docker a "collegarla" ad Apache.</p>
 
-        <h3 id="s5-2">5.2 Il file compose.yaml</h3>
+        <h3 id="s6-2">6.2 Il file compose.yaml</h3>
 
         <p>Il file <code>compose.yaml</code> descrive l'<strong>app</strong> del progetto: l'elenco dei server che la compongono. È scritto in <strong>YAML</strong>, un formato di testo fatto di coppie <strong>chiave: valore</strong> (sì, le stesse coppie chiave → valore del modulo 02). Il rientro conta: ciò che sta più a destra appartiene alla riga sopra, meno rientrata.</p>
 
@@ -313,11 +391,11 @@
 
         <p>Sotto <code>services</code> ci sono i tre <strong>servizi</strong>: <code>web</code>, <code>db</code> e <code>phpmyadmin</code>. I nomi li scegli tu; ogni servizio diventa un container. Vediamo le chiavi una alla volta.</p>
 
-        <h3 id="s5-3">5.3 image: quale server</h3>
+        <h3 id="s6-3">6.3 image: quale server</h3>
 
         <p><code>image</code> dice da quale immagine nasce il container, con la versione. È qui che si "installa" PHP: chi riceve il progetto avrà <strong>esattamente</strong> PHP 8.3, perché è scritto nel file.</p>
 
-        <h3 id="s5-4">5.4 ports: dalla porta del PC a quella del container</h3>
+        <h3 id="s6-4">6.4 ports: dalla porta del PC a quella del container</h3>
 
         <p>Dentro il container <code>web</code>, Apache ascolta sulla porta <strong>80</strong>, come in XAMPP. Ma quella è la porta 80 <strong>del container</strong>, che è isolato: dal tuo PC non si vede. La riga <code>"8080:80"</code> apre un passaggio:</p>
 
@@ -327,7 +405,7 @@
 
         <p>Per lo stesso motivo <code>phpmyadmin</code> si apre da <code>http://localhost:8081/</code>. E <code>db</code>? Non ha <code>ports</code>: la sua porta 3306 resta chiusa dentro Docker. Il database non serve al browser, serve agli altri container.</p>
 
-        <h3 id="s5-5">5.5 volumes: i file del progetto dentro il container</h3>
+        <h3 id="s6-5">6.5 volumes: i file del progetto dentro il container</h3>
 
         <p>Nell'immagine <code>php:8.3-apache</code> la DocumentRoot di Apache è la cartella <code>/var/www/html</code> (i percorsi di Linux usano la barra <code>/</code>). La riga</p>
 
@@ -349,7 +427,7 @@
           </table>
         </div>
 
-        <h3 id="s5-6">5.6 environment: le impostazioni</h3>
+        <h3 id="s6-6">6.6 environment: le impostazioni</h3>
 
         <p><code>environment</code> passa al container delle impostazioni, ancora come coppie chiave → valore. Per <code>db</code> sono la password dell'amministratore (<code>root</code>), il nome di un database da creare subito (<code>progetto</code>) e un utente con la sua password (<code>studente</code>). Al primo avvio MariaDB li legge e prepara tutto da solo.</p>
 
@@ -359,18 +437,18 @@
           <p>Password come <code>root</code> e <code>studente</code> vanno bene <strong>solo</strong> sul tuo PC, mentre sviluppi. Il database non è raggiungibile da fuori, perché la sua porta non è pubblicata. Su un server vero le password devono essere robuste e non si scrivono in un file che finisce in un repository pubblico.</p>
         </aside>
 
-        <h3 id="s5-7">5.7 depends_on: l'ordine di avvio</h3>
+        <h3 id="s6-7">6.7 depends_on: l'ordine di avvio</h3>
 
         <p><code>depends_on</code> dice che <code>web</code> e <code>phpmyadmin</code> hanno bisogno di <code>db</code>: Docker Compose avvia prima il container del database, poi gli altri.</p>
       </section>
 
       <!-- ================================================================
-           6. ACCENDERE, LAVORARE, SPEGNERE
+           7. ACCENDERE, LAVORARE, SPEGNERE
            ================================================================ -->
       <section>
-        <h2 id="s6">6. Accendere, lavorare, spegnere</h2>
+        <h2 id="s7">7. Accendere, lavorare, spegnere</h2>
 
-        <h3 id="s6-1">6.1 La prima pagina</h3>
+        <h3 id="s7-1">7.1 La prima pagina</h3>
 
         <p>Crea <code>src/index.php</code>:</p>
 
@@ -405,7 +483,7 @@
 
         <p>Nell'indirizzo della scheda ③ non c'è più <code>/tpsit/</code>: <code>src</code> è la DocumentRoot, e <code>index.php</code> si apre da solo quando chiedi la cartella (modulo 01, file indice). Ma prima, i server vanno accesi.</p>
 
-        <h3 id="s6-2">6.2 Accendere: docker compose up -d</h3>
+        <h3 id="s7-2">7.2 Accendere: docker compose up -d</h3>
 
         <p>Nel terminale, <strong>dentro la cartella del progetto</strong> (quella con <code>compose.yaml</code>):</p>
 
@@ -424,7 +502,7 @@
           <p>È la versione di PHP del container, quella scritta in <code>compose.yaml</code>, non di un PHP installato sul tuo PC.</p>
         </aside>
 
-        <h3 id="s6-3">6.3 Che cosa è acceso: docker compose ps</h3>
+        <h3 id="s7-3">7.3 Che cosa è acceso: docker compose ps</h3>
 
         <script type="text/plain" data-codice="testo">
           docker compose ps
@@ -433,7 +511,7 @@
 
         <p>Mostra i container del progetto, uno per riga, con lo stato e le porte pubblicate. I nomi sono costruiti da Docker Compose con il nome della cartella e quello del servizio, per esempio <code>primo-progetto-web-1</code>.</p>
 
-        <h3 id="s6-4">6.4 I registri: docker compose logs</h3>
+        <h3 id="s7-4">7.4 I registri: docker compose logs</h3>
 
         <script type="text/plain" data-codice="testo">
           docker compose logs web
@@ -442,7 +520,7 @@
 
         <p>Mostra il registro (<em>log</em>) del servizio <code>web</code>: le righe che Apache scrive a ogni richiesta, e gli eventuali errori di PHP. È il pulsante <strong>Logs</strong> di XAMPP, in versione terminale. Con <code>-f</code> (<code>docker compose logs -f web</code>) il registro resta aperto e si aggiorna da solo; si chiude con <kbd>Ctrl</kbd>+<kbd>C</kbd>.</p>
 
-        <h3 id="s6-5">6.5 Spegnere: stop e down</h3>
+        <h3 id="s7-5">7.5 Spegnere: stop e down</h3>
 
         <div class="tabella">
           <table>
@@ -465,10 +543,10 @@
       </section>
 
       <!-- ================================================================
-           7. UN PROGETTO, UN'APP
+           8. UN PROGETTO, UN'APP
            ================================================================ -->
       <section>
-        <h2 id="s7">7. Un progetto, un'app compose</h2>
+        <h2 id="s8">8. Un progetto, un'app compose</h2>
 
         <p>D'ora in poi ogni esercizio un po' grande e ogni progetto seguono la stessa forma:</p>
 
@@ -494,10 +572,10 @@
       </section>
 
       <!-- ================================================================
-           8. QUANDO QUALCOSA VA STORTO
+           9. QUANDO QUALCOSA VA STORTO
            ================================================================ -->
       <section>
-        <h2 id="s8">8. Quando qualcosa va storto</h2>
+        <h2 id="s9">9. Quando qualcosa va storto</h2>
 
         <!-- DA REGISTRARE: i messaggi di errore esatti (motore spento, porta occupata, compose.yaml non trovato, YAML con rientro sbagliato) -->
         <div class="tabella">
@@ -520,10 +598,10 @@
       </section>
 
       <!-- ================================================================
-           9. RIEPILOGO ED ESERCIZI
+           10. RIEPILOGO ED ESERCIZI
            ================================================================ -->
       <section>
-        <h2 id="s9">9. Riepilogo ed esercizi</h2>
+        <h2 id="s10">10. Riepilogo ed esercizi</h2>
 
         <div class="tabella">
           <table>
