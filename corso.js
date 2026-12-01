@@ -128,6 +128,14 @@ window.CORSO = {
       argomenti: ["HTTP", "netcat", "curl.exe", "php -S", "GET", "POST", "Content-Length", "codici di stato"],
       percorso: "strumenti/http-a-mano/index.html",
       stato: "pubblicato"
+    },
+    {
+      id: "knn-passo-passo",
+      titolo: "KNN passo passo",
+      descrizione: "Dato un Pokémon (HP e Attack) e un numero K, trova i K più simili: segui la funzione knn() una riga alla volta, con il grafico, le variabili e la lista $distanze.",
+      argomenti: ["KNN", "distanza", "vettori", "foreach", "array chiave → valore", "array_slice"],
+      percorso: "strumenti/knn-passo-passo/index.html",
+      stato: "pubblicato"
     }
   ]
 };
